@@ -9,10 +9,8 @@ def load_data():
         client = wc.get_weaviate_client()
         wc.create_weaviate_collection(client)
         pr_program_data = utils.read_yaml_data(
-            os.path.join(os.path.dirname(__file__), "programs.yaml")
+            os.path.join(os.path.dirname(__file__), "../data/programs.yaml")
         )
-
-        # print("PR program data: ", pr_program_data)
 
         for program in pr_program_data['programs']:
             # Call combine_search_text function
