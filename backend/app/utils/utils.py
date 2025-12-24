@@ -1,12 +1,26 @@
 import yaml
 import os
+import logging
+
+logger = logging.getLogger(__name__)
 
 # Function to read YAML data
 def read_yaml_data(path):
-    with open(path) as file:
-        data = yaml.safe_load(file)
-    
-    return data
+    try:
+        logger.info("Reading data from YAML file.")
+        with open(path) as file:
+            data = yaml.safe_load(file)
+        logger.info("Data is successfully read from YAML")
+        return data
+    except FileNotFoundError:
+        logger.error(f"YAML file not found at path: {path}")
+        raise
+    except yaml.YAMLError as e:
+        logger.error(f"Error parsing YAML file: {e}")
+        raise
+    except Exception as e:
+        logger.error(f"Unexpected error reading YAML file: {e}")
+        raise
 
 # Funtion to combine search text
 def combine_search_text(program):
