@@ -1,0 +1,287 @@
+programs:
+  - id: fswp_express_entry
+    name: "Federal Skilled Worker Program (FSWP)"
+    category: "economic"
+    system: "express_entry"
+    level: "federal"
+    province: "any"
+    provinces_covered: []
+    official_url: "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/who-can-apply/federal-skilled-workers.html"
+    description: >
+      Federal program for skilled workers with foreign work experience who want to settle in Canada permanently through Express Entry.
+    target_applicants: "Skilled workers with mainly foreign work experience and post-secondary education."
+    min_education: "secondary_or_higher"
+    min_experience_years: 1
+    experience_window_years: null
+    experience_exemptions: []
+    experience_location: "outside_or_inside_canada"
+    experience_type: "skilled_occupation"
+    noc_focus: ["TEER_0", "TEER_1", "TEER_2", "TEER_3"]
+    min_language_clb: 7
+    min_language_clb_by_teer: ""
+    language_tests_accepted: ["IELTS_General", "CELPIP_General", "TEF_Canada", "TCF_Canada"]
+    selection_model: "points_grid_and_crs"
+    includes_streams: []
+    requires_active_express_entry_profile: null
+    linked_federal_programs: []
+    typical_crs_min_recent_draws: 476
+    min_selection_grid_points: null
+    proof_of_funds_required: true
+    job_offer_required: false
+    job_offer_required_or_certification: null
+    designated_employer_required: null
+    processing_time_months_estimate: 6
+    experience_location: "outside_or_inside_canada"
+    experience_type: "skilled_occupation"
+    key_eligibility_points:
+      - "At least one year of continuous full-time (or equivalent) skilled work experience in the last 10 years."
+      - "Language test results meeting at least CLB 7 in all abilities."
+      - "Educational credential assessment if education completed outside Canada."
+      - "Enough settlement funds unless exempt due to authorized work status and job in Canada."
+    notes_for_agent:
+      - "Use CRS scoring to estimate competitiveness versus recent Express Entry rounds."
+      - "Check if candidate also qualifies for CEC; choose best-scoring program for recommendation."
+
+  - id: cec_express_entry
+    name: "Canadian Experience Class (CEC)"
+    category: "economic"
+    system: "express_entry"
+    level: "federal"
+    province: "any_except_quebec"
+    provinces_covered: []
+    official_url: "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/who-can-apply/canadian-experience-class.html"
+    description: >
+      Federal program for skilled workers with recent Canadian work experience who wish to become permanent residents through Express Entry.
+    target_applicants: "Workers with recent skilled Canadian work experience who plan to live outside Quebec."
+    min_education: "none_formal_minimum"
+    min_experience_years: 1
+    experience_window_years: 3
+    experience_exemptions: []
+    experience_location: "inside_canada"
+    experience_type: "skilled_occupation"
+    noc_focus: ["TEER_0", "TEER_1", "TEER_2", "TEER_3"]
+    min_language_clb: 6
+    min_language_clb_by_teer: "CLB 7 for TEER 0/1, CLB 5 for TEER 2/3"
+    language_tests_accepted: ["IELTS_General", "CELPIP_General", "TEF_Canada", "TCF_Canada"]
+    selection_model: "pass_fail_plus_crs"
+    includes_streams: []
+    requires_active_express_entry_profile: null
+    linked_federal_programs: []
+    typical_crs_min_recent_draws: null
+    min_selection_grid_points: null
+    proof_of_funds_required: false
+    job_offer_required: false
+    job_offer_required_or_certification: null
+    designated_employer_required: null
+    processing_time_months_estimate: 6
+    key_eligibility_points:
+      - "At least one year of full-time (or equivalent) skilled Canadian work experience in the last three years."
+      - "Language at CLB 7 for TEER 0/1 work, CLB 5 for TEER 2/3 work."
+      - "Must intend to live outside Quebec."
+    notes_for_agent:
+      - "Prioritize CEC when user has strong recent Canadian experience; often lower risk than FSWP for the same profile."
+      - "No proof of funds is a major advantage compared to FSWP."
+
+  - id: fstp_express_entry
+    name: "Federal Skilled Trades Program (FSTP)"
+    category: "economic"
+    system: "express_entry"
+    level: "federal"
+    province: "any_except_quebec"
+    provinces_covered: []
+    official_url: "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/who-can-apply/federal-skilled-trades.html"
+    description: >
+      Federal program for qualified tradespeople with experience in specific skilled trades under Express Entry.
+    target_applicants: "Skilled trades workers with work experience in eligible NOC trade occupations."
+    min_education: "none_formal_minimum"
+    min_experience_years: 2
+    experience_window_years: null
+    experience_exemptions: []
+    experience_location: "outside_or_inside_canada"
+    experience_type: "skilled_trade"
+    noc_focus: ["major_group_72", "major_group_73", "major_group_82", "major_group_92", "minor_group_6320", "unit_group_62200"]
+    min_language_clb: 5
+    min_language_clb_by_teer: "Speaking/Listening: 5, Reading/Writing: 4"
+    language_tests_accepted: ["IELTS_General", "CELPIP_General", "TEF_Canada", "TCF_Canada"]
+    selection_model: "pass_fail_plus_crs"
+    includes_streams: []
+    requires_active_express_entry_profile: null
+    linked_federal_programs: []
+    typical_crs_min_recent_draws: null
+    min_selection_grid_points: null
+    proof_of_funds_required: true
+    job_offer_required: null
+    job_offer_required_or_certification: true
+    designated_employer_required: null
+    processing_time_months_estimate: 6
+    key_eligibility_points:
+      - "At least two years of full-time skilled trade work experience in the last five years."
+      - "Meet job requirements for the skilled trade as defined in the NOC."
+      - "Have a valid full‑time job offer for at least one year or a certificate of qualification from a Canadian authority."
+      - "Meet minimum language scores specific to skilled trades."
+    notes_for_agent:
+      - "Only propose this path for users whose NOC clearly falls into the eligible trade categories."
+      - "Confirm if they have a job offer or provincial/territorial certification; without that they are not eligible."
+
+  - id: atlantic_immigration_program
+    name: "Atlantic Immigration Program (AIP)"
+    category: "economic"
+    system: "non_express_entry"
+    level: "federal_provincial_partnership"
+    province: ""
+    provinces_covered: ["Nova Scotia", "New Brunswick", "Prince Edward Island", "Newfoundland and Labrador"]
+    official_url: "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/atlantic-immigration.html"
+    description: >
+      Employer-driven pathway for skilled workers and international graduates who want to live in one of the Atlantic provinces.
+    target_applicants: "Skilled workers and recent graduates with a job offer from a designated Atlantic employer."
+    min_education: "varies_by_noc_but_post_secondary_often_required"
+    min_experience_years: 1
+    experience_window_years: null
+    experience_exemptions:
+      - "International graduates of eligible Atlantic institutions may be exempt from work experience requirement."
+    experience_location: "outside_or_inside_canada"
+    experience_type: "skilled_occupation"
+    noc_focus: ["TEER_0", "TEER_1", "TEER_2", "TEER_3", "some_TEER_4"]
+    min_language_clb: 4
+    min_language_clb_by_teer: ""
+    language_tests_accepted: ["IELTS_General", "CELPIP_General", "TEF_Canada", "TCF_Canada"]
+    selection_model: ""
+    includes_streams: []
+    requires_active_express_entry_profile: null
+    linked_federal_programs: []
+    typical_crs_min_recent_draws: null
+    min_selection_grid_points: null
+    proof_of_funds_required: true
+    job_offer_required: true
+    job_offer_required_or_certification: null
+    designated_employer_required: true
+    processing_time_months_estimate: 12
+    key_eligibility_points:
+      - "Job offer from a designated employer in one of the Atlantic provinces."
+      - "Meets language, education, and work experience requirements, or is an eligible Atlantic graduate."
+      - "Sufficient settlement funds unless already working in Canada with valid status."
+    notes_for_agent:
+      - "Target users explicitly interested in Atlantic provinces or already working/studying there."
+      - "Highlight the need for designated employers and province-specific endorsement."
+
+  - id: oinp_international_graduate_streams
+    name: "OINP International Graduate Streams"
+    category: "provincial"
+    system: "oinp_eoi"
+    level: "provincial"
+    province: "Ontario"
+    provinces_covered: []
+    official_url: "https://www.ontario.ca/page/ontario-immigrant-nominee-program-streams"
+    description: >
+      Ontario Immigrant Nominee Program pathways for recent master’s and PhD graduates from eligible Ontario institutions, usually without a job offer requirement.
+    target_applicants: "Recent Ontario master’s or PhD graduates who plan to live and work in Ontario."
+    min_education: "masters_or_phd_from_eligible_ontario_institution"
+    min_experience_years: 0
+    experience_window_years: null
+    experience_exemptions: []
+    experience_location: "not_required_but_can_help_eoi_score"
+    experience_type: "any"
+    noc_focus: []
+    min_language_clb: 7
+    min_language_clb_by_teer: ""
+    language_tests_accepted: ["IELTS_General", "CELPIP_General", "TEF_Canada", "TCF_Canada"]
+    selection_model: "expression_of_interest_scoring"
+    includes_streams:
+      - "Masters Graduate"
+      - "PhD Graduate"
+    requires_active_express_entry_profile: null
+    linked_federal_programs: []
+    typical_crs_min_recent_draws: null
+    min_selection_grid_points: null
+    proof_of_funds_required: true
+    job_offer_required: false
+    job_offer_required_or_certification: null
+    designated_employer_required: null
+    processing_time_months_estimate: 9
+    key_eligibility_points:
+      - "Recent completion of an eligible master’s or PhD program in Ontario."
+      - "Residence and intent to live in Ontario."
+      - "Sufficient settlement funds and legal status if currently in Canada."
+    notes_for_agent:
+      - "Recommend strongly for users who studied in Ontario at the graduate level and do not yet have strong work experience."
+      - "Stress that nomination leads to a separate PR application to IRCC."
+
+  - id: oinp_skilled_trades_stream
+    name: "OINP Skilled Trades Stream"
+    category: "provincial"
+    system: "express_entry_linked"
+    level: "provincial"
+    province: "Ontario"
+    provinces_covered: []
+    official_url: "https://www.ontario.ca/page/ontario-immigrant-nominee-program-streams"
+    description: >
+      Express Entry–linked Ontario stream for trades workers with recent Ontario work experience in eligible NOC trade occupations.
+    target_applicants: "Trades workers already working in Ontario in eligible NOC trade codes with an active Express Entry profile."
+    min_education: "secondary_or_higher"
+    min_experience_years: 1
+    experience_window_years: 2
+    experience_exemptions: []
+    experience_location: "inside_ontario"
+    experience_type: "skilled_trade"
+    noc_focus: []
+    min_language_clb: 5
+    min_language_clb_by_teer: ""
+    language_tests_accepted: ["IELTS_General", "CELPIP_General", "TEF_Canada", "TCF_Canada"]
+    selection_model: "noi_from_oinp_based_on_express_entry_pool"
+    includes_streams: []
+    requires_active_express_entry_profile: true
+    linked_federal_programs: ["FSTP", "CEC"]
+    typical_crs_min_recent_draws: null
+    min_selection_grid_points: null
+    proof_of_funds_required: ""
+    job_offer_required: false
+    job_offer_required_or_certification: null
+    designated_employer_required: null
+    processing_time_months_estimate: 9
+    key_eligibility_points:
+      - "Ongoing skilled trade work experience in Ontario in eligible NOC codes."
+      - "Active Express Entry profile under CEC or FSTP with Ontario as intended province."
+      - "Meets minimum language and residence requirements."
+    notes_for_agent:
+      - "Only suggest if user is already working in Ontario in a qualifying trade and has or can get an Express Entry profile."
+      - "Explain that nomination adds extra CRS points, greatly improving chances of ITA."
+
+  - id: oinp_healthcare_priority_stream
+    name: "OINP Healthcare-Priority Streams (Conceptual)"
+    category: "provincial"
+    system: "oinp_eoi_or_express_entry_linked"
+    level: "provincial"
+    province: "Ontario"
+    provinces_covered: []
+    official_url: "https://www.ontario.ca/page/ontario-immigrant-nominee-program-streams"
+    description: >
+      Ontario gives priority to many regulated health occupations under existing or planned OINP streams. Some future redesign proposals include dedicated healthcare-focused pathways.
+    target_applicants: "Healthcare professionals such as nurses, physicians, and allied health workers who meet OINP or Express Entry criteria."
+    min_education: "regulated_health_profession_qualification"
+    min_experience_years: 1
+    experience_window_years: null
+    experience_exemptions: []
+    experience_location: "outside_or_inside_ontario"
+    experience_type: "healthcare_professional"
+    noc_focus: []
+    min_language_clb: 7
+    min_language_clb_by_teer: ""
+    language_tests_accepted: ["IELTS_General", "CELPIP_General", "TEF_Canada", "TCF_Canada"]
+    selection_model: "priority_within_existing_streams"
+    includes_streams: []
+    requires_active_express_entry_profile: null
+    linked_federal_programs: []
+    typical_crs_min_recent_draws: null
+    min_selection_grid_points: null
+    proof_of_funds_required: true
+    job_offer_required: ""
+    job_offer_required_or_certification: null
+    designated_employer_required: null
+    processing_time_months_estimate: 9
+    key_eligibility_points:
+      - "Meets requirements of the underlying OINP or Express Entry stream (for example, Human Capital or Express Entry-linked)."
+      - "Health occupation NOC often receives targeted invitations or priority consideration."
+      - "May require licensing or registration with an Ontario regulatory body."
+    notes_for_agent:
+      - "Treat this as a category flag for users in health occupations; suggest relevant OINP streams and highlight that healthcare NOCs are often prioritized."
+      - "Watch for changes as Ontario overhauls OINP streams; this area is evolving."
