@@ -3,6 +3,7 @@
 
 import { FormEvent, useState } from "react";
 import { analyzeProfile, UserProfile, ProgramResult } from "@/lib/apiclient";
+import { FindPRProgram } from "@/app/ui/buttons";
 
 export default function HomePage() {
   const [profile, setProfile] = useState<UserProfile>({
@@ -109,13 +110,14 @@ export default function HomePage() {
             </div>
           </div>
 
-          <button
+          {/* <button
             type="submit"
             disabled={loading}
             className="mt-2 inline-flex items-center px-4 py-2 rounded bg-blue-600 text-white disabled:opacity-60"
           >
             {loading ? "Analyzing..." : "Find PR Programs"}
-          </button>
+          </button> */}
+          <FindPRProgram />
         </form>
 
         {/* Error message */}
