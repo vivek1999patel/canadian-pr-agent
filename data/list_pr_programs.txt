@@ -1,0 +1,126 @@
+PR_PROGRAMS = [
+    # FEDERAL - EXPRESS ENTRY CORE PROGRAMS
+    "Federal Skilled Worker Program (FSW)",
+    "Federal Skilled Trades Program (FST)",
+    "Canadian Experience Class (CEC)",
+    "Express Entry - Provincial Nominee Program (Enhanced PNP)",
+
+    # FEDERAL - REGIONAL / ECONOMIC PROGRAMS
+    "Atlantic Immigration Program - High-Skilled Workers",
+    "Atlantic Immigration Program - Intermediate-Skilled Workers",
+    "Atlantic Immigration Program - International Graduates",
+    "Rural Community Immigration Pilot (RCIP)",
+    "Francophone Community Immigration Pilot (FCIP)",
+
+    # FAMILY SPONSORSHIP (PR OUTCOMES)
+    "Spousal Sponsorship - Inland",
+    "Spousal Sponsorship - Outland",
+    "Common-Law Partner Sponsorship - Inland",
+    "Common-Law Partner Sponsorship - Outland",
+    "Conjugal Partner Sponsorship",
+    "Dependent Child Sponsorship",
+
+    # PROVINCIAL NOMINEE PROGRAMS (PNP) - ONTARIO (OINP)
+    "OINP - Human Capital Priorities Stream",
+    "OINP - French-Speaking Skilled Worker Stream",
+    "OINP - Employer Job Offer: Foreign Worker Stream",
+    "OINP - Employer Job Offer: International Student Stream",
+    "OINP - Employer Job Offer: In-Demand Skills Stream",
+    "OINP - Masters Graduate Stream",
+    "OINP - PhD Graduate Stream",
+    "OINP - Entrepreneur Stream",
+
+    # BRITISH COLUMBIA (BC PNP)
+    "BC PNP - Skilled Worker",
+    "BC PNP - Health Authority / Healthcare Professionals",
+    "BC PNP - International Graduate",
+    "BC PNP - International Post-Graduate",
+    "BC PNP - Entry Level and Semi-Skilled",
+    "BC PNP - Tech Pathway",
+    "BC PNP - Entrepreneur Immigration",
+
+    # ALBERTA - ALBERTA ADVANTAGE IMMIGRATION PROGRAM (AAIP)
+    "AAIP - Alberta Opportunity Stream",
+    "AAIP - Alberta Express Entry Stream",
+    "AAIP - Accelerated Tech Pathway",
+    "AAIP - Rural Renewal Stream",
+    "AAIP - Rural Entrepreneur Stream",
+    "AAIP - Graduate Entrepreneur Stream",
+    "AAIP - Foreign Graduate Entrepreneur Stream",
+    "AAIP - Farm Stream (Self-Employed Farmer)",
+
+    # MANITOBA - MANITOBA PROVINCIAL NOMINEE PROGRAM (MPNP)
+    "MPNP - Skilled Workers in Manitoba",
+    "MPNP - Skilled Workers Overseas",
+    "MPNP - Manitoba Express Entry Pathway",
+    "MPNP - International Education Stream",
+    "MPNP - Business Investor Stream",
+
+    # SASKATCHEWAN - SASKATCHEWAN IMMIGRANT NOMINEE PROGRAM (SINP)
+    "SINP - International Skilled Worker: Express Entry",
+    "SINP - International Skilled Worker: Occupations In-Demand",
+    "SINP - Saskatchewan Experience",
+    "SINP - International Graduate Entrepreneur",
+    "SINP - Entrepreneur Category",
+    "SINP - Farm Owner and Operator",
+
+    # NOVA SCOTIA - NOVA SCOTIA NOMINEE PROGRAM (NSNP)
+    "NSNP - Nova Scotia Demand: Express Entry",
+    "NSNP - Nova Scotia Experience: Express Entry",
+    "NSNP - Labour Market Priorities",
+    "NSNP - Occupations In Demand",
+    "NSNP - Physicians",
+    "NSNP - Entrepreneur",
+    "NSNP - International Graduate Entrepreneur",
+
+    # NEW BRUNSWICK - NB PROVINCIAL NOMINEE PROGRAM (NBPNP/NBINP)
+    "NB PNP - Skilled Worker with Employer Support",
+    "NB PNP - Express Entry Stream",
+    "NB PNP - Post-Graduate Entrepreneur Stream",
+    "NB PNP - Entrepreneurial Stream",
+    "NB PNP - Strategic Initiative (Francophone)",
+
+    # PRINCE EDWARD ISLAND - PEI PNP
+    "PEI PNP - Express Entry",
+    "PEI PNP - Skilled Worker in PEI",
+    "PEI PNP - Skilled Worker Outside Canada",
+    "PEI PNP - Critical Worker",
+    "PEI PNP - International Graduate",
+    "PEI PNP - Business Impact Category",
+
+    # NEWFOUNDLAND AND LABRADOR - NL PNP
+    "NLPNP - Skilled Worker",
+    "NLPNP - Express Entry Skilled Worker",
+    "NLPNP - International Graduate",
+    "NLPNP - International Graduate Entrepreneur",
+    "NLPNP - International Entrepreneur",
+
+    # QUEBEC - PERMANENT SELECTION (OUTSIDE EE)
+    "Quebec Regular Skilled Worker Program (QSWP)",
+    "Quebec Experience Program (PEQ) - Skilled Workers",
+    "Quebec Experience Program (PEQ) - Graduates",
+
+    # YUKON
+    "Yukon Nominee Program - Skilled Worker",
+    "Yukon Nominee Program - Critical Impact Worker",
+    "Yukon Nominee Program - Express Entry",
+    "Yukon Business Nominee Program",
+
+    # NORTHWEST TERRITORIES
+    "Northwest Territories Nominee Program - Express Entry Stream",
+    "Northwest Territories Nominee Program - Skilled Worker",
+    "Northwest Territories Nominee Program - Entry Level/Semi-Skilled Occupations",
+    "Northwest Territories Nominee Program - Business Stream",
+]
+
+
+{
+    "Canadian Experience Class (CEC)": [
+        "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/who-can-apply/canadian-experience-class.html", # General Information
+        "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents.html#wb-cont", # Required Documents
+        "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/create-profile.html#wb-cont", # How to create profile
+        "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/apply-permanent-residence.html#wb-cont", # Apply for Permenant residence
+        "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/after-apply.html#wb-cont", # What to expect after application
+        "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/application-approved.html#wb-cont" # What to expect if application is approved
+    ]
+}

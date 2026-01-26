@@ -1,0 +1,101 @@
+{
+  "metadata": {
+    "total_programs": 78,
+    "total_urls": 312,
+    "valid_urls": 296,
+    "invalid_urls": 16,
+    "validation_date": "2026-01-24T00:27:31.125497",
+    "timeout_seconds": 5,
+    "success_rate": "94.87%"
+  },
+  "invalid_by_program": {
+    "Yukon Nominee Program - Skilled Worker": [
+      {
+        "url": "https://yukon.ca/news-releases",
+        "status_code": 403,
+        "reason": "Forbidden (may need GET)"
+      },
+      {
+        "url": "https://yukon.ca/en/news/yukon-announces-2026-nominee-program-allocation-priorities-and-intake-periods",
+        "status_code": 403,
+        "reason": "Forbidden (may need GET)"
+      },
+      {
+        "url": "https://yukon.ca/en/government/doing-business-yukon/nominationprograms",
+        "status_code": 403,
+        "reason": "Forbidden (may need GET)"
+      },
+      {
+        "url": "https://yukon.ca/en/government/doing-business-yukon/nominationprograms",
+        "status_code": 403,
+        "reason": "Forbidden (may need GET)"
+      }
+    ],
+    "Yukon Nominee Program - Critical Impact Worker": [
+      {
+        "url": "https://yukon.ca/news-releases",
+        "status_code": 403,
+        "reason": "Forbidden (may need GET)"
+      },
+      {
+        "url": "https://yukon.ca/en/news/yukon-announces-2026-nominee-program-allocation-priorities-and-intake-periods",
+        "status_code": 403,
+        "reason": "Forbidden (may need GET)"
+      },
+      {
+        "url": "https://yukon.ca/en/government/doing-business-yukon/nominationprograms",
+        "status_code": 403,
+        "reason": "Forbidden (may need GET)"
+      },
+      {
+        "url": "https://yukon.ca/en/government/doing-business-yukon/nominationprograms",
+        "status_code": 404,
+        "reason": "Not Found"
+      }
+    ],
+    "Yukon Nominee Program - Express Entry": [
+      {
+        "url": "https://yukon.ca/news-releases",
+        "status_code": 404,
+        "reason": "Not Found"
+      },
+      {
+        "url": "https://yukon.ca/en/news/yukon-announces-2026-nominee-program-allocation-priorities-and-intake-periods",
+        "status_code": 404,
+        "reason": "Not Found"
+      },
+      {
+        "url": "https://yukon.ca/en/government/doing-business-yukon/nominationprograms",
+        "status_code": 404,
+        "reason": "Not Found"
+      },
+      {
+        "url": "https://yukon.ca/en/government/doing-business-yukon/nominationprograms",
+        "status_code": 404,
+        "reason": "Not Found"
+      }
+    ],
+    "Yukon Business Nominee Program": [
+      {
+        "url": "https://yukon.ca/news-releases",
+        "status_code": 404,
+        "reason": "Not Found"
+      },
+      {
+        "url": "https://yukon.ca/en/news/yukon-announces-2026-nominee-program-allocation-priorities-and-intake-periods",
+        "status_code": 404,
+        "reason": "Not Found"
+      },
+      {
+        "url": "https://yukon.ca/en/government/doing-business-yukon/nominationprograms",
+        "status_code": 403,
+        "reason": "Forbidden (may need GET)"
+      },
+      {
+        "url": "https://yukon.ca/en/government/doing-business-yukon/nominationprograms",
+        "status_code": 403,
+        "reason": "Forbidden (may need GET)"
+      }
+    ]
+  }
+}
