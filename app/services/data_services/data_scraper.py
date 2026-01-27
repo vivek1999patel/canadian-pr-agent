@@ -1,11 +1,3 @@
-# TO-DO:
-# 1. Create a function to scrap content from webpage
-# 2. Create a function to store content in file for each program
-# 3. Create a function to create folder
-# 4. Create a function to loop through each PR program and it's URLs to extract and store content.
-#   This function should check if URL content is static or dynamic
-#   Based on the type of content, route it out selenium or beautifulsoup
-
 import json
 import time
 import requests
@@ -14,7 +6,7 @@ from bs4 import BeautifulSoup
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 
-PR_PROGRAM_MAPPING_FILE = "../../../data/20_pr_programs_to_urls_mapping.json"
+PR_PROGRAM_MAPPING_FILE = "../../../data/curated_programs_to_urls_data/20_pr_programs_to_urls_mapping.json"
 SCRAPPED_DATA_BASE_PATH = "../../../data/scrapped_data"
 
 # Function to check if webpage is static or dynamic
@@ -76,7 +68,7 @@ def create_folder(path):
 # Function to store content in file for each program
 def store_scrapped_content(path, content):
     try:
-        with open(f"{path}", "w", encoding="utf-8") as file:
+        with open(f"{path}", "a", encoding="utf-8") as file:
             file.write(content)
     except Exception as e:
         print("Error storing data", e)
@@ -106,11 +98,11 @@ def extract_and_store_content(version):
                 # Call function extract the content
                 content = scrap_content_from_url(url)
                 # Call function to store scrapped content
-                path = f"{SCRAPPED_DATA_BASE_PATH}/{key}/{version}/content_{index}.html"
+                path = f"{SCRAPPED_DATA_BASE_PATH}/{key}/{version}/content.html"
                 store_scrapped_content(path, content)
 
     except Exception as e:
         print("Error extracting and storing content", e)
 
 if __name__ == "__main__":
-    extract_and_store_content("v1")
+    extract_and_store_content("v2")

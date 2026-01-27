@@ -1,0 +1,90 @@
+{
+  "program_id": "string",
+  "program_name": "string",
+  "jurisdiction": "string (enum: Federal, Ontario, British Columbia, Alberta, Manitoba, Saskatchewan, Nova Scotia, New Brunswick, PEI, Newfoundland & Labrador, Yukon, Northwest Territories, Nunavut, Quebec)",
+  "program_category": "string (enum: Express Entry, Provincial Nominee Program (PNP), Family Sponsorship, Atlantic Immigration Program, Rural Community Immigration Pilot, Francophone Community Immigration Pilot, Other)",
+  "stream_type": "string",
+  "coverage_area": "string",
+
+  "language_requirement": "string (enum: Required, Not Required, Not Applicable)",
+  "min_clb_listening": null,
+  "min_clb_reading": null,
+  "min_clb_writing": null,
+  "min_clb_speaking": null,
+  "language_requirement_notes": "string",
+
+  "work_experience_required": "string (enum: Required, Not Required, Not Applicable)",
+  "min_work_exp_years": null,
+  "work_exp_recency_months": null,
+  "work_exp_category": "string",
+  "work_exp_notes": "string",
+
+  "education_requirement": "string (enum: Required, Not Required, Not Applicable)",
+  "education_level_required": "string or null",
+  "education_notes": "string",
+
+  "job_offer_required": "string (enum: Required, Preferred, Not Required, Not Applicable)",
+  "job_offer_notes": "string",
+
+  "settlement_funds_required": "string (enum: Required, Not Required, Not Applicable)",
+  "settlement_funds_notes": "string",
+
+  "provincial_nomination_required": "string (enum: Required, Not Required, Not Applicable)",
+  "provincial_nomination_notes": "string",
+
+  "age_requirement": "string (enum: Required, Not Required, Not Applicable)",
+  "age_requirement_notes": "string",
+
+  "additional_requirements": "string",
+
+  "processing_timeline_min_months": null,
+  "processing_timeline_max_months": null,
+  "processing_notes": "string",
+
+  "application_fee_cad": null,
+  "biometric_fee_cad": null,
+  "right_of_permanent_residence_fee_cad": null,
+  "other_fees_cad": null,
+  "total_cost_estimate_cad": null,
+  "fee_notes": "string",
+
+  "annual_quota": "string or null",
+  "intake_frequency": "string",
+  "intake_notes": "string",
+
+  "ideal_candidate_profile": "string",
+  "difficulty_level": "string (enum: Easy, Moderate, Hard)",
+  "competition_level": "string (enum: Low, Medium, High)",
+  "program_status": "string (enum: Active, Paused, Closed, Suspended)",
+  "status_notes": "string or null",
+  "ideal_for": [
+    "string"
+  ],
+
+  "express_entry_managed": false,
+  "express_entry_stream": "string or null",
+  "crs_factor": false,
+  "quebec_eligible": false,
+  "noc_occupation_requirement": "string or null",
+
+  "pnp_type": "string or null (e.g., Base Stream, Express Entry Enhanced Stream)",
+  "express_entry_eligible": false,
+  "noi_validity_days": null,
+  "noi_application_deadline": "string or null",
+  "nomination_acceptance_days": null,
+  "laa_validity_days": null,
+
+  "inland_only": false,
+  "inland_specific_note": "string or null",
+  "employer_specific": false,
+  "employer_role": "string or null",
+  "work_permit_requirement": "string or null",
+
+  "program_urls": [
+    "list of related URLs that will be added here manually"
+  ],
+
+  "last_updated": "string (ISO 8601 date, e.g., 2026-01-26)",
+  "data_source": "string",
+  "extraction_method": "string (enum: Manual extraction from official government pages, LLM extraction from scraped HTML, Hybrid (manual + LLM verification))"
+}
