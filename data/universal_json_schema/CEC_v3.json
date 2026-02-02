@@ -1,0 +1,72 @@
+{
+  "program_id": "EE-CEC-001",
+  "program_name": "Canadian Experience Class",
+  "jurisdiction": "Federal",
+  "program_category": "Express Entry",
+  "stream_type": "Canadian Experience Class",
+  "language_requirement": "Required",
+  "min_language_clb": 5,
+  "language_requirement_notes": "Minimum CLB 5 (NCLC 5 for French) for all 4 abilities for NOC TEER 2 or 3; CLB 7 (NCLC 7 for French) for NOC TEER 0 or 1. Approved tests: CELPIP, IELTS, PTE Core, TEF Canada, TCF Canada. Test results must be less than 2 years old.",
+  "work_experience_required": "Required",
+  "min_work_exp_years": 1,
+  "work_exp_recency_months": 36,
+  "work_exp_notes": "Must have Canadian work experience of at least 1 year (1,560 hours total at 30 hours/week) in the 3 years before applying. Experience must be in NOC TEER 0, 1, 2, or 3 categories, gained while authorized to work in Canada. Self-employment and student work do not count. Work must be paid (wages or commission).",
+  "education_requirement": "Not Required",
+  "education_notes": "No education requirement for eligibility. However, education can improve ranking in Express Entry pool. Canadian education or foreign education with ECA can earn points.",
+  "job_offer_required": "Not Required",
+  "job_offer_notes": "Job offer is not required for Canadian Experience Class eligibility, but employer may choose to provide one.",
+  "settlement_funds_required": "Not Required",
+  "settlement_funds_notes": "Proof of funds is not required for Canadian Experience Class applicants.",
+  "provincial_nomination_required": "Not Required",
+  "nomination_process": "Not applicable to Canadian Experience Class. Applicants must plan to live outside Quebec.",
+  "nomination_validity_days": null,
+  "nomination_notes": "Applicants must plan to live outside the province of Quebec. Quebec selects its own skilled workers. If provincial nominee, must settle in nominating province/territory.",
+  "age_requirement": "Not Applicable",
+  "age_notes": "No specific age requirement mentioned for Canadian Experience Class.",
+  "additional_requirements": "Must be admissible to Canada (no security, criminal, or medical inadmissibility). Must obtain language test results from approved agency. If working remotely, must have been physically in Canada. Must meet all work experience criteria.",
+  "processing_timeline_months": null,
+  "processing_notes": "Processing timelines not specified in provided content. Timeline depends on invitation round and application completeness.",
+  "total_cost_estimate_cad": null,
+  "cost_notes": "Specific program costs not provided. Language test fees vary by approved testing organization. ECA costs vary by designated organization.",
+  "annual_intake": null,
+  "intake_frequency": "Rounds of invitations",
+  "intake_notes": "Invitations issued through rounds based on Comprehensive Ranking System (CRS) scores in Express Entry pool.",
+  "difficulty_level": "Moderate",
+  "competition_level": "High",
+  "program_status": "Active",
+  "status_notes": "Program is active as of the last update date (2025-10-07). Rounds of invitations continue regularly.",
+  "ideal_candidate_summary": "Skilled workers with Canadian work experience in NOC TEER 0, 1, 2, or 3 occupations who have worked in Canada for at least 1 year while authorized to work, have proficiency in English or French at CLB/NCLC 5-7 depending on NOC level, and are planning to settle outside Quebec.",
+  "ideal_for": [
+    "Temporary foreign workers with Canadian work experience",
+    "International graduates who worked in Canada",
+    "Skilled workers authorized to work in Canada",
+    "Those with NOC TEER 0, 1, 2, or 3 occupations",
+    "English or French speakers at CLB/NCLC 5 or higher"
+  ],
+  "express_entry_linked": true,
+  "crs_points": null,
+  "inland_pathway": true,
+  "employer_sponsored": false,
+  "program_notes": "Canadian Experience Class is managed through Express Entry system. Applicants compete in pool using Comprehensive Ranking System. Job offer points removed as of March 25, 2025. Temporary public policy for physicians self-employed in publicly funded medical services allows counting of such experience as Canadian work experience.",
+  "coverage": "Federal - All provinces except Quebec",
+  "program_urls": [
+    {
+      "url_type": "official_main",
+      "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/eligibility/canadian-experience-class.html",
+      "description": "Main Canadian Experience Class eligibility page"
+    },
+    {
+      "url_type": "eligibility",
+      "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/eligibility/canadian-experience-class.html",
+      "description": "Detailed eligibility requirements for Canadian Experience Class"
+    },
+    {
+      "url_type": "other",
+      "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents.html",
+      "description": "Documents checklist and preparation for Express Entry applications"
+    }
+  ],
+  "last_updated": "2025-10-07",
+  "data_source": "Government of Canada - Immigration, Refugees and Citizenship Canada (IRCC) official website",
+  "extraction_method": "LLM extraction from scraped HTML"
+}
