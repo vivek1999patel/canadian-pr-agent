@@ -1,4 +1,6 @@
 import json
+from functools import lru_cache
+from sentence_transformers import SentenceTransformer
 
 def read_json_file(file_path):
     try:
@@ -40,3 +42,18 @@ def read_text_file(file_path):
         print("Error: Could not decode the file with the specified encoding.")
     except Exception as e:
         print(f"An unexpected error occurred: {e}")
+
+# Load sentencetransformer models once and cache it for later use
+@lru_cache(maxsize=1)
+def get_embedder() -> SentenceTransformer:
+    return SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
+
+def embed_text(text: str):
+    try:
+        print("Embedding user query for vector search.")
+        model = get_embedder()
+        vector = model.encode(text, normalize_embeddings=True).tolist()
+        print("Embedded user query.")
+        return vector
+    except Exception as e:
+        print(f"Unexpected error occured {e}")
