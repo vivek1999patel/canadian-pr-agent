@@ -41,7 +41,7 @@
   ],
   "express_entry_linked": "boolean (true if Express Entry or EE-linked PNP with CRS bonus)",
   "crs_points": "number or null (e.g., 600 for PNP nomination, null otherwise)",
-  "inland_pathway": "boolean (true if there is an inland/in-Canada applicant pathway)",
+  "inland_outland_scope": "String (e.g. 'Inland', 'Outland', 'Inland and Outland')",
   "employer_sponsored": "boolean (true if job offer/employer support is required)",
   "program_notes": "string (unique characteristics, eligibility quirks, mandatory/optional features, etc.)",
   "coverage": "string (e.g., 'All provinces except Quebec', 'Ontario only', 'Manitoba only')",
