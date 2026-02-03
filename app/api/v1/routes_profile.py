@@ -1,7 +1,7 @@
 import logging
 
 from fastapi import APIRouter
-from app.agents.graph import run_pr_agent
+from app.agents.graphs.match_graph import run_pr_agent
 from app.models.api_models import ( 
     UserProfile, 
     AnalyzeProfileResponse, 

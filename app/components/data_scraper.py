@@ -6,8 +6,8 @@ from bs4 import BeautifulSoup
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 
-PR_PROGRAM_MAPPING_FILE = "../../../data/curated_programs_to_urls_data/20_pr_programs_to_urls_mapping.json"
-SCRAPPED_DATA_BASE_PATH = "../../../data/scrapped_data"
+PR_PROGRAM_MAPPING_FILE = "../../data/curated_programs_to_urls_data/20_pr_programs_to_urls_mapping.json"
+SCRAPPED_DATA_BASE_PATH = "../../data/scrapped_data"
 
 # Function to check if webpage is static or dynamic
 def is_static_enough(html: str) -> bool:
