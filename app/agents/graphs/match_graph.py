@@ -13,15 +13,16 @@ def build_search_query(state: MatchState) -> MatchState:
     p: UserProfile = state.profile
 
     parts = [
-        f"Age: {p.age}",
         f"Education: {p.education_level}",
-        f"Years of experience: {p.years_of_experience}",
-        f"Canadian experience: {p.canadian_experience_years}",
-        f"NOC TEER: {p.noc_teer}",
+        f"Total years of experience: {p.total_years_experience}",
         f"CLB overall: {p.clb_overall}",
+        f"Canadian works experience: {p.canadian_years_experience}",
+        f"Current country: {p.current_country}",
+        f"Current province ( If only in Canada ): {p.current_province}",
         f"Has job offer: {p.has_job_offer}",
-        f"Has proof of funds: {p.has_proof_of_funds}",
-        f"Inland/outland: {p.inland_outland_scope}",
+        f"Occupation: {p.occupation}",
+        f"Age: {p.age}",
+        f"has_settlement_funds: {p.has_settlement_funds}",
         f"Target provinces: {p.target_provinces}",
     ]
     state.query_text = " | ".join(str(x) for x in parts if x is not None)
@@ -37,7 +38,7 @@ def search_program_node(state: MatchState) -> MatchState:
 def generate_llm_response_node(state: MatchState) -> MatchState:
 
     # Call helper function to generate response from LLM
-    message = generate_llm_response(user_profile=state["profile"],pr_programs=state["program_result"])
+    message = generate_llm_response(user_profile=state.profile,pr_programs=state.candidate_programs)
 
     print("Response from LLM: ")
     print(message)
@@ -49,10 +50,12 @@ def generate_llm_response_node(state: MatchState) -> MatchState:
 def build_pr_agent_graph():
     builder = StateGraph(MatchState)
 
+    builder.add_node("build_search_query", build_search_query)
     builder.add_node("search_program_node", search_program_node)
     builder.add_node("generate_llm_response_node", generate_llm_response_node)
 
-    builder.add_edge(START, "search_program_node")
+    builder.add_edge(START, "build_search_query")
+    builder.add_edge("build_search_query", "search_program_node")
     builder.add_edge("search_program_node", "generate_llm_response_node")
     builder.add_edge("generate_llm_response_node", END)
 
@@ -67,7 +70,7 @@ def run_pr_agent(profile: UserProfile) -> List[Dict[str, Any]]:
         final_state = app.invoke({"profile": profile})
 
         # Defensive: handle missing key or None
-        pr_result = final_state.get("program_result", [])
+        pr_result = final_state.get("candidate_programs", [])
         if not pr_result:
             print("PR agent returned no program results.")
             return []
@@ -77,3 +80,24 @@ def run_pr_agent(profile: UserProfile) -> List[Dict[str, Any]]:
     except Exception:
         print("PR Agent failed to find the related PR programs details.")
         raise
+
+if __name__=="__main__":
+    sample_profile_dict = {
+        "age": 27,
+        "country_of_citizenship": "India",
+        "current_country": "Canada",
+        "current_province_in_canada": "Ontario",
+        "education_level": "Bachelor",
+        "years_of_experience": 2,
+        "canadian_experience_years": 2,
+        "noc_teer": "TEER 2",
+        "clb_overall": 8,
+        "has_job_offer": True,
+        "has_proof_of_funds": True,
+        "proof_of_funds_amount_cad": 18000.0,
+        "inland_outland_scope": "Inland",
+        "target_provinces": ["Any"],
+    }
+
+    run_pr_agent(sample_profile_dict)
+

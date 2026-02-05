@@ -4,9 +4,9 @@ from app.schemas.user_profile import UserProfile
 
 class MatchState(BaseModel):
     profile: UserProfile
-    query_text: str
+    query_text: str = ""
     candidate_programs: List[dict] = []
-    agent_message: str
+    agent_message: str = ""
 
 class ChatState(BaseModel):
     profile: Optional[UserProfile] = None

@@ -1,6 +1,6 @@
 import logging
 import weaviate.classes as wvc
-from app.services.embedder import embed_text
+from app.utils.data_utils.data_utils import embed_text
 from typing import TypedDict, List, Any, Dict
 from app.utils.data_utils.weaviate_utils import instantiate_weaviate_client
 
@@ -47,19 +47,19 @@ def search_programs_by_profile(profile, query_text):
             except Exception as e:
                 print(f"Error occured while closing Weaviate client connection {e}")
 
-# def main():
-#     profile = {
-#         "age": 27,
-#         "occupation": "Dental frontdesk administrator",
-#         "years_experience": 2,
-#         "language_clb": 8,
-#         "target_province": "Any",
-#     }
+def main():
+    profile = {
+        "age": 27,
+        "occupation": "Dental frontdesk administrator",
+        "years_experience": 2,
+        "language_clb": 8,
+        "target_province": "Any",
+    }
 
-#     query_text = f"{profile['age']} year old {profile['occupation']} with {profile['years_experience']} years of experience CLB {profile['language_clb']}, wants PR in {profile['target_province']}."
+    query_text = f"{profile['age']} year old {profile['occupation']} with {profile['years_experience']} years of experience CLB {profile['language_clb']}, wants PR in {profile['target_province']}."
 
-#     response = search_programs_by_profile(profile=profile, query_text=query_text)
-#     print(response)
+    response = search_programs_by_profile(profile=profile, query_text=query_text)
+    print(response[0])
 
-# if __name__=="__main__":
-#     main()
+if __name__=="__main__":
+    main()

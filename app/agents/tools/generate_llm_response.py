@@ -1,7 +1,11 @@
-import ollama
+import os
+from openai import OpenAI
+from dotenv import load_dotenv
 from app.core.logging import logging
 
 logger = logging.getLogger(__name__)
+
+load_dotenv()
 
 def get_model_prompt(user_profile, pr_programs):
     prompt = f"""
@@ -28,17 +32,26 @@ def generate_llm_response(user_profile, pr_programs):
     try:
         logger.info("Calling LLM to generate response.")
         # Initialize ollama client
-        client = ollama.Client()
+        client = OpenAI(api_key=os.getenv('OPENAI_API_KEY'))
 
-        # Define the model and the input prompt
-        model = "mistral"
         prompt = get_model_prompt(user_profile, pr_programs)
-
-        # Send query to the model in order to generate the response
-        response = client.generate(model=model, prompt=prompt)
+        # Define the model and the input prompt
+        response = client.chat.completions.create(
+            model = 'gpt-4o-mini',
+            messages = [
+                {
+                    "role" : "system",
+                    "content" : "You're a Canada PR advisor responsible to assist user regarding PR related inquries/questions."
+                },
+                {
+                    "role" : "user",
+                    "content" : prompt
+                }
+            ]
+        )
         logger.info("LLM has generated the response.")
 
-        return response.response
+        return response.choices[0].message.content
     except Exception as e:
         logger.error(f"Failed to generate response from LLM {str(e)}")
         raise
