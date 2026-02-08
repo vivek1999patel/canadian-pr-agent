@@ -7,6 +7,8 @@ setup_logging()
 
 app = FastAPI()
 
+app.include_router(profile_router, prefix="/api/v1")
+
 # Add CORS middleware
 app.add_middleware(
     CORSMiddleware,
@@ -15,5 +17,3 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-app.include_router(profile_router, prefix="/api/v1")

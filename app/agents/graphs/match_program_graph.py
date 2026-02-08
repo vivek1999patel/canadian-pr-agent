@@ -9,23 +9,19 @@ from app.agents.tools.program_vector_search import search_programs_by_profile
 # logger = logging.getLogger(__name__)
 
 # Node: Build query 
-def build_search_query(state: MatchState) -> MatchState:
-    p: UserProfile = state.profile
+def build_search_query(state: MatchState):
+    p = state.profile
+    query_text = f"""
+        {p.current_country}
+        {p.current_province if p.current_province else ""}
+        {p.education_level}
+        {p.total_years_experience} years experience
+        {p.canadian_years_experience} years in Canada
+        {p.occupation if p.occupation else ""}
+    """
+    
+    state.query_text = query_text
 
-    parts = [
-        f"Education: {p.education_level}",
-        f"Total years of experience: {p.total_years_experience}",
-        f"CLB overall: {p.clb_overall}",
-        f"Canadian works experience: {p.canadian_years_experience}",
-        f"Current country: {p.current_country}",
-        f"Current province ( If only in Canada ): {p.current_province}",
-        f"Has job offer: {p.has_job_offer}",
-        f"Occupation: {p.occupation}",
-        f"Age: {p.age}",
-        f"has_settlement_funds: {p.has_settlement_funds}",
-        f"Target provinces: {p.target_provinces}",
-    ]
-    state.query_text = " | ".join(str(x) for x in parts if x is not None)
     return state
 
 # Node: Search weaviate
@@ -38,10 +34,7 @@ def search_program_node(state: MatchState) -> MatchState:
 def generate_llm_response_node(state: MatchState) -> MatchState:
 
     # Call helper function to generate response from LLM
-    message = generate_llm_response(user_profile=state.profile,pr_programs=state.candidate_programs)
-
-    print("Response from LLM: ")
-    print(message)
+    message = generate_llm_response(user_profile=state.query_text,pr_programs=state.candidate_programs)
 
     return {
         "agent_message": message
@@ -70,34 +63,36 @@ def run_pr_agent(profile: UserProfile) -> List[Dict[str, Any]]:
         final_state = app.invoke({"profile": profile})
 
         # Defensive: handle missing key or None
-        pr_result = final_state.get("candidate_programs", [])
-        if not pr_result:
+        matched_pr_programs = final_state.get("candidate_programs", [])
+        if not matched_pr_programs:
             print("PR agent returned no program results.")
             return []
+        
+        llm_response = final_state.get("agent_message", "")
+        if not llm_response:
+            print("No response from LLM.")
+            return ""
 
         print("PR agent has found the details of related programs.")
-        return pr_result
+        response = {
+            "matched_pr_programs": matched_pr_programs,
+            "llm_response": llm_response
+        }
+        return response
     except Exception:
         print("PR Agent failed to find the related PR programs details.")
         raise
 
 if __name__=="__main__":
     sample_profile_dict = {
-        "age": 27,
-        "country_of_citizenship": "India",
         "current_country": "Canada",
-        "current_province_in_canada": "Ontario",
-        "education_level": "Bachelor",
-        "years_of_experience": 2,
-        "canadian_experience_years": 2,
-        "noc_teer": "TEER 2",
-        "clb_overall": 8,
-        "has_job_offer": True,
-        "has_proof_of_funds": True,
-        "proof_of_funds_amount_cad": 18000.0,
-        "inland_outland_scope": "Inland",
-        "target_provinces": ["Any"],
+        "current_province": "Manitoba",
+        "has_canadian_education": "Yes",
+        "education_level": "Advance Diploma",
+        "total_years_experience": 3,
+        "canadian_years_experience": 1,
+        "occupation": "Dental Assistant"
     }
 
-    run_pr_agent(sample_profile_dict)
-
+    response = run_pr_agent(sample_profile_dict)
+    print(response)

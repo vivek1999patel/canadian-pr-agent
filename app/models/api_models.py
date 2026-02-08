@@ -17,17 +17,19 @@ class ChatMessage(BaseModel):
     role: MessageRole
     content: str
 
-class PRProgram(BaseModel):
-    id: str
-    name: str
-    province: str
-    system: str
-    level: str
-    official_url: HttpUrl
-    description: str
-    score: float | None = None
+# Not required at this point
+# class PRProgram(BaseModel):
+#     id: str
+#     name: str
+#     province: str
+#     system: str
+#     level: str
+#     official_url: HttpUrl
+#     description: str
+#     score: float | None = None
 
-class AnalyzeProfileResponse(BaseModel):
-    profile: UserProfile
-    programs: list[PRProgram]
-    messages: list[ChatMessage]
+# Not required at this point
+# class AnalyzeProfileResponse(BaseModel):
+#     profile: UserProfile
+#     programs: list[PRProgram]
+#     messages: list[ChatMessage]

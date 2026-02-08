@@ -1,34 +1,40 @@
 import logging
 
-from fastapi import APIRouter
-from app.agents.graphs.match_graph import run_pr_agent
-from app.models.api_models import ( 
-    UserProfile, 
-    AnalyzeProfileResponse, 
-    PRProgram, 
-    ChatMessage, 
-    MessageRole 
-)
+from fastapi import APIRouter, HTTPException
+from app.agents.graphs.match_program_graph import run_pr_agent
+from app.schemas.user_profile import UserProfile
 
 logger = logging.getLogger()
 
 router = APIRouter()
 
-@router.post("/analyze-profile", response_model=AnalyzeProfileResponse)
-async def profile_router(profile: UserProfile) -> AnalyzeProfileResponse:
-    logger.info("/analyze-profile is being called.")
+@router.post("/match-program")
+async def profile_router(profile: UserProfile) -> dict:
+    logger.info("/match-program is being called.")
 
-    pr_programs: list[PRProgram] = run_pr_agent(profile)
-    # Mocking messages for now
-    messages: list[ChatMessage] = [
-        ChatMessage(
-            role=MessageRole.assistant,
-            content="Thanks for using the PR Agent."
-        )
-    ]
+    try:
+        # TODO: add logic to validate user profile using pydantic model
 
-    return AnalyzeProfileResponse(
-        profile=profile,
-        programs=pr_programs,
-        messages=messages,
-    )
+        response: dict = run_pr_agent(profile)
+
+        if "llm_response" not in response:
+            raise RuntimeError("run_pr_agent() result missing 'llm_response'")
+        if "matched_pr_programs" not in response:
+            raise RuntimeError("run_pr_agent() result missing 'matched_programs'")
+
+        return {
+                "status": "success",
+                "llm_response": response["llm_response"],
+                "matched_programs": response["matched_pr_programs"],
+                "message": "Recommendations generated successfully.",
+        }
+    except ValueError as e:
+        # Pydantic validation error
+        raise HTTPException(status_code=400, detail=f"Validation error: {str(e)}")
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error running PR agent: {str(e)}")
+
+
+@router.get("/health")
+async def health_check():
+    return {"status": "ok"}
