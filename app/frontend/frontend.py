@@ -5,7 +5,7 @@ from typing import Dict, Any, List, Tuple
 
 BACKEND_URL = "http://localhost:8000"
 SEARCH_ENDPOINT = f"{BACKEND_URL}/api/v1/match-program"
-CHAT_ENDPOINT = f"{BACKEND_URL}/api/chat"
+CHAT_ENDPOINT = f"{BACKEND_URL}/api/v1/chat"
 
 
 CANADIAN_PROVINCES = [
@@ -167,7 +167,7 @@ def create_gradio_app():
                 )
 
             occupation = gr.Textbox(
-                label="Current Occupation (Optional)",
+                label="Current Occupation *",
                 placeholder="e.g., Software Engineer, Nurse",
                 interactive=True,
             )
@@ -254,7 +254,6 @@ def create_gradio_app():
                 {
                     "role": "assistant",
                     "content": llm_response,
-                    # optional: attach metadata if you like
                     "metadata": {
                         "user_profile": profile_dict,
                         "matched_programs": matched_programs,
