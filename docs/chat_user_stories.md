@@ -106,9 +106,9 @@ class SessionManager:
 Implement robust error handling, logging, and fallback behavior for session manager.
 
 **Acceptance Criteria**:
-- [ ] Custom exception classes defined (e.g., `SessionNotFound`, `SessionExpired`, `RedisConnectionError`)
-- [ ] All session manager methods catch and re-raise with meaningful errors
-- [ ] Logging configured for session CRUD operations (debug level for create/read, warning for failures)
+- [✔] Custom exception classes defined (e.g., `SessionNotFound`, `SessionExpired`, `RedisConnectionError`)
+- [✔] All session manager methods catch and re-raise with meaningful errors
+- [✔] Logging configured for session CRUD operations (debug level for create/read, warning for failures)
 - [ ] FastAPI can gracefully return 404 or 500 when session lookup fails
 - [ ] Test cases (manual or unit) verify error scenarios:
   - Session not found → 404
@@ -129,12 +129,12 @@ Implement robust error handling, logging, and fallback behavior for session mana
 Update the existing `/api/v1/match-program` endpoint to call `run_pr_agent()`, then create a Redis session with the response.
 
 **Acceptance Criteria**:
-- [ ] Endpoint still accepts user profile (same request structure)
-- [ ] After calling `run_pr_agent()`, extracts:
+- [✔] Endpoint still accepts user profile (same request structure)
+- [✔] After calling `run_pr_agent()`, extracts:
   - `llm_response` (markdown)
   - `matched_programs` (list)
-- [ ] Calls `session_manager.create_session(profile, matched_programs, llm_response)`
-- [ ] Returns response with:
+- [✔] Calls `session_manager.create_session(profile, matched_programs, llm_response)`
+- [✔] Returns response with:
   ```json
   {
     "status": "success",
@@ -143,7 +143,7 @@ Update the existing `/api/v1/match-program` endpoint to call `run_pr_agent()`, t
     "session_id": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
   }
   ```
-- [ ] Tested via FastAPI docs or Postman with valid profile
+- [✔] Tested via FastAPI docs or Postman with valid profile
 
 **Dependencies**: US-1.3, existing `/match-program` endpoint  
 **Assigned to**: You (Backend)
@@ -162,13 +162,13 @@ Update the existing `/api/v1/match-program` endpoint to call `run_pr_agent()`, t
 Add proper error handling, input validation, and user-facing error messages to the match-program endpoint.
 
 **Acceptance Criteria**:
-- [ ] UserProfile validation happens before calling `run_pr_agent()`
-- [ ] If profile invalid → return 400 with validation error details
-- [ ] If `run_pr_agent()` fails → return 500 with error message
-- [ ] If session creation fails → return 500 with error message
-- [ ] All error responses have consistent format: `{"status": "error", "message": "..."}`
-- [ ] Tested with invalid profiles and confirm 400 responses
-- [ ] Tested with backend failure scenarios
+- [✔] UserProfile validation happens before calling `run_pr_agent()`
+- [✔] If profile invalid → return 400 with validation error details
+- [✔] If `run_pr_agent()` fails → return 500 with error message
+- [✔] If session creation fails → return 500 with error message
+- [✔] All error responses have consistent format: `{"status": "error", "message": "..."}`
+- [✔] Tested with invalid profiles and confirm 400 responses
+- [✔] Tested with backend failure scenarios
 
 **Dependencies**: US-2.1  
 **Assigned to**: You (Backend)
