@@ -184,13 +184,13 @@ Add proper error handling, input validation, and user-facing error messages to t
 Define Pydantic models for the new chat request/response format.
 
 **Acceptance Criteria**:
-- [ ] `ChatRequest` model defined:
+- [✔] `ChatRequest` model defined:
   ```python
   class ChatRequest(BaseModel):
       session_id: str
       user_message: str
   ```
-- [ ] `ChatResponse` model defined:
+- [✔] `ChatResponse` model defined:
   ```python
   class ChatResponse(BaseModel):
       status: str  # "success" or "error"
@@ -198,8 +198,8 @@ Define Pydantic models for the new chat request/response format.
       turn_count: int
       session_active: bool
   ```
-- [ ] Validation rules applied (e.g., `session_id` non-empty, `user_message` non-empty)
-- [ ] Models added to `app/schemas/chat_schemas.py` (or similar)
+- [✔] Validation rules applied (e.g., `session_id` non-empty, `user_message` non-empty)
+- [✔] Models added to `app/schemas/chat_schemas.py` (or similar)
 
 **Dependencies**: None (independent)  
 **Assigned to**: You (Backend)
@@ -213,15 +213,15 @@ Define Pydantic models for the new chat request/response format.
 Create utility function to truncate conversation history to keep recent context while managing token size.
 
 **Acceptance Criteria**:
-- [ ] Function `truncate_conversation(conversation: List[Dict], max_turns: int) → List[Dict]` created
-- [ ] Logic:
+- [✔] Function `truncate_conversation(conversation: List[Dict], max_turns: int) → List[Dict]` created
+- [✔] Logic:
   - If conversation <= max_turns: return as-is
   - If > max_turns: keep first message (initial recommendation) + last N messages
   - Example: 12 messages → keep msg[0] (initial) + msg[5:] (last 7) = 8 total
-- [ ] Unit tests confirm behavior:
+- [✔] Unit tests confirm behavior:
   - Input: 15 messages, max=10 → output: ~11 messages (1 initial + last 10)
   - Input: 5 messages, max=10 → output: 5 messages (no change)
-- [ ] Function handles empty conversation gracefully
+- [✔] Function handles empty conversation gracefully
 
 **Dependencies**: None  
 **Assigned to**: You (Backend)
@@ -244,8 +244,8 @@ def truncate_conversation(conversation, max_turns=10):
 Build the context assembly logic that formats profile, programs, and conversation history into a structured prompt for GPT-4o-mini.
 
 **Acceptance Criteria**:
-- [ ] Function `assemble_chat_prompt(user_profile, matched_programs, conversation) → str` created
-- [ ] Prompt structure:
+- [✔] Function `assemble_chat_prompt(user_profile, matched_programs, conversation) → str` created
+- [✔] Prompt structure:
   ```
   === USER PROFILE ===
   [formatted profile details]
@@ -256,10 +256,10 @@ Build the context assembly logic that formats profile, programs, and conversatio
   === CONVERSATION HISTORY ===
   [formatted recent messages]
   ```
-- [ ] Handles markdown escaping and JSON serialization
-- [ ] Returns a single string suitable for LLM `user` message
-- [ ] Unit tests confirm output is well-formed and includes all parts
-- [ ] Example test: pass sample data, verify output contains all sections
+- [✔] Handles markdown escaping and JSON serialization
+- [✔] Returns a single string suitable for LLM `user` message
+- [✔] Unit tests confirm output is well-formed and includes all parts
+- [✔] Example test: pass sample data, verify output contains all sections
 
 **Dependencies**: None  
 **Assigned to**: You (Backend)
@@ -273,17 +273,17 @@ Build the context assembly logic that formats profile, programs, and conversatio
 Wire together the `/api/v1/chat` endpoint: retrieve session, truncate conversation, call LLM, save updated session.
 
 **Acceptance Criteria**:
-- [ ] `POST /api/v1/chat` endpoint created
-- [ ] Request parsing: extract `session_id` + `user_message`
-- [ ] Session retrieval: call `session_manager.get_session(session_id)`
+- [✔] `POST /api/v1/chat` endpoint created
+- [✔] Request parsing: extract `session_id` + `user_message`
+- [✔] Session retrieval: call `session_manager.get_session(session_id)`
   - If not found → return 404 with "Session expired" message
-- [ ] Append user message to conversation
-- [ ] Truncate conversation (if > 10 turns)
-- [ ] Call `assemble_chat_prompt()` to build context
-- [ ] Call GPT-4o-mini with system prompt + assembled context
-- [ ] Append assistant response to conversation
-- [ ] Save updated session: `session_manager.save_session(session_id, updated_session)`
-- [ ] Return response:
+- [✔] Append user message to conversation
+- [✔] Truncate conversation (if > 10 turns)
+- [✔] Call `assemble_chat_prompt()` to build context
+- [✔] Call GPT-4o-mini with system prompt + assembled context
+- [✔] Append assistant response to conversation
+- [✔] Save updated session: `session_manager.save_session(session_id, updated_session)`
+- [✔] Return response:
   ```json
   {
     "status": "success",

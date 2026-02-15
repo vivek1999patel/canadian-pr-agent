@@ -5,10 +5,13 @@ from app.agents.graphs.match_program_graph import run_pr_agent
 from app.schemas.user_profile import UserProfile
 from app.services.session_manager import (
     SessionManager,
+    SessionNotFound,
     SessionError,
     RedisSessionStoreError,
     InvalidSessionData,
 )
+from app.schemas.chat_schemas import ChatRequest, ChatResponse
+from app.agents.graphs.chat_interaction import generate_chat_response
 
 logger = logging.getLogger(__name__)
 
@@ -91,6 +94,86 @@ async def profile_router(profile: UserProfile) -> dict:
             detail="An unexpected error occurred while generating recommendations. Please try again later.",
         )
 
+@router.post("/chat", response_model=ChatResponse)
+async def chat_router(request: ChatRequest) -> ChatResponse:
+    """
+    Handle follow-up chat messages for an existing session.
+
+    Flow:
+    - Load session by session_id
+    - Append user message (with truncation handled by SessionManager)
+    - Build LLM prompt and get assistant response
+    - Append assistant message and persist session
+    - Return assistant response + turn_count + session_active flag
+    """
+    logger.info("/chat endpoint called")
+
+    session_id = request.session_id
+    user_message = request.user_message
+
+    try:
+        # 1. retrieve session
+        try:
+            state = session_manager.get_session(session_id)
+        except SessionNotFound:
+            logger.warning(f"/chat: session not found or expired: {session_id}")
+            raise HTTPException(
+                status_code=404,
+                detail="Your session has expired. Please start a new conversation."
+            )
+        
+        # 2. Append user message (in-memory, with truncation)
+        state = session_manager.append_user_message(state, user_message)
+
+        # 3. Call chat orchastration to get assistant reply
+        try:
+            assistant_answer = generate_chat_response(
+                user_profile_info=state.user_profile,
+                matched_program=state.matched_programs,
+                conversation=state.conversation,
+                user_message=user_message
+            )
+        except Exception as e:
+            logger.error(f"/chat: failed to generate LLM answer: {e}")
+            raise HTTPException(
+                status_code=500,
+                detail="I could not generate an answer to your question. Please try again.",
+            )
+        
+        if not assistant_answer or not assistant_answer.strip():
+            logger.error("/chat: LLM returned empty assistant_answer")
+            raise HTTPException(
+                status_code=500,
+                detail="I could not generate an answer to your question. Please try again.",
+            )
+        
+        # 4. Append assistant message and persist updated session
+        try:
+            state = session_manager.append_assistant_message(state, assistant_answer)
+        except (SessionError, RedisSessionStoreError, InvalidSessionData) as e:
+            logger.error(f"/chat: failed to persist session {session_id}: {e}")
+            raise HTTPException(
+                status_code=500,
+                detail="Your answer was generated, but we could not save the conversation. Please try again.",
+            )
+        
+        # 5) Build response payload
+        return ChatResponse(
+            status="success",
+            assistant_response=assistant_answer,
+            turn_count=state.turn_count,
+            session_active=True,
+        )
+    
+    except HTTPException:
+        # Pass through HTTPExceptions as raised above
+        raise
+    except Exception as e:
+        logger.error(f"Unexpected error in /chat for session {session_id}: {e}")
+        raise HTTPException(
+            status_code=500,
+            detail="An unexpected error occurred while answering your question. Please try again later.",
+        )
 
 @router.get("/health")
 async def health_check():

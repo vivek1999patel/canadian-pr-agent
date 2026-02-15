@@ -63,7 +63,7 @@ def get_model_prompt(user_profile, pr_programs):
 def generate_llm_response(user_profile, pr_programs):
     try:
         logger.info("Calling LLM to generate response.")
-        # Initialize ollama client
+        # Initialize OpenAI Client
         client = OpenAI(api_key=os.getenv('OPENAI_API_KEY'))
 
         prompt = get_model_prompt(user_profile, pr_programs)
