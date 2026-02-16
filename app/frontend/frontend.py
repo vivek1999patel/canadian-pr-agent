@@ -45,7 +45,7 @@ def validate_profile_form(
     return True, ""
 
 
-def call_search_api(profile_dict: Dict[str, Any]) -> Tuple[List[Dict], str, str]:
+def call_search_api(profile_dict: Dict[str, Any]) -> Tuple[List[Dict], str, str, str]:
     try:
         resp = requests.post(
             SEARCH_ENDPOINT,
@@ -54,37 +54,38 @@ def call_search_api(profile_dict: Dict[str, Any]) -> Tuple[List[Dict], str, str]
         )
         resp.raise_for_status()
         data = resp.json()
+        # print(f"session_id {data.get('session_id')} in call_search_api() in frontend.py")
         return (
             data.get("matched_programs", []),
             data.get("llm_response", ""),
+            data.get("session_id", ""),
             "",
         )
     except requests.exceptions.Timeout:
-        return [], "", "❌ Request timed out. Please try again."
+        return [], "", "", "❌ Request timed out. Please try again."
     except requests.exceptions.ConnectionError:
-        return [], "", "❌ Cannot connect to backend. Is FastAPI running on 8000?"
+        return [], "", "", "❌ Cannot connect to backend. Is FastAPI running on 8000?"
     except requests.exceptions.HTTPError as e:
         try:
             detail = e.response.json().get("detail", str(e))
         except Exception:
             detail = str(e)
-        return [], "", f"❌ {detail}"
+        return [], "", "", f"❌ {detail}"
     except Exception as e:
-        return [], "", f"❌ Unexpected error: {str(e)}"
+        return [], "", "", f"❌ Unexpected error: {str(e)}"
 
 
 def call_chat_api(
     user_message: str,
-    profile_dict: Dict[str, Any],
-    matched_programs: List[Dict],
+    session_id: str,
 ) -> Tuple[str, str]:
     try:
+        print(f"session_id {session_id} in call_chat_api() in frontend.py")
         resp = requests.post(
             CHAT_ENDPOINT,
             json={
+                "session_id": session_id,
                 "user_message": user_message,
-                "user_profile": profile_dict,
-                "matched_programs": matched_programs,
             },
             timeout=30,
         )
@@ -106,9 +107,11 @@ def call_chat_api(
 
 
 def create_gradio_app():
+
     with gr.Blocks(
         title="Canada PR Advisor",
     ) as demo:
+        session_state = gr.State("")
 
         gr.Markdown("# 🍁 Canada PR Advisor")
         gr.Markdown("Find your top Canadian PR pathways based on your profile.")
@@ -225,6 +228,7 @@ def create_gradio_app():
                     [],                                        # chatbot
                     gr.update(visible=True),                   # form_section
                     gr.update(visible=False),                  # chat_section
+                    "",
                 )
 
             profile_dict = {
@@ -238,7 +242,7 @@ def create_gradio_app():
             }
 
             # call backend
-            matched_programs, llm_response, api_err = call_search_api(profile_dict)
+            matched_programs, llm_response, session_id, api_err = call_search_api(profile_dict)
 
             if api_err:
                 return (
@@ -247,26 +251,23 @@ def create_gradio_app():
                     [],                                        # chatbot
                     gr.update(visible=True),                   # form_section
                     gr.update(visible=False),                  # chat_section
+                    "",
                 )
 
+            print(f"session_id {session_id} in on_find_programs_clicked()")
             # encode profile + matched_programs in first assistant message metadata
             chat_history = [
-                {
-                    "role": "assistant",
-                    "content": llm_response,
-                    "metadata": {
-                        "user_profile": profile_dict,
-                        "matched_programs": matched_programs,
-                    },
-                }
+                {"role": "assistant", "content": llm_response}
             ]
-
+            
+            print(f"chat_history {chat_history} in on_find_programs_clicked()")
             return (
                 gr.update(value="", visible=False),            # error_md
                 gr.update(value="", visible=False),            # loading_md
                 chat_history,                                  # chatbot
                 gr.update(visible=False),                      # form_section
                 gr.update(visible=True),                       # chat_section
+                session_id,                                    # session_state
             )
 
         find_button.click(
@@ -286,31 +287,24 @@ def create_gradio_app():
                 chatbot,
                 form_section,
                 chat_section,
+                session_state,
             ],
         )
 
-        def on_chat_submit(user_msg, chat_hist):
+        def on_chat_submit(user_msg, chat_hist, session_id):
             if not user_msg or not user_msg.strip():
                 return chat_hist, "", gr.update(value="", visible=False)
 
             chat_hist = chat_hist or []
-
-            # extract metadata from first assistant message, if present
-            user_profile = {}
-            matched_programs = []
-            if chat_hist:
-                first_msg = chat_hist[0]
-                meta = (first_msg.get("metadata") or {})
-                user_profile = meta.get("user_profile", {})
-                matched_programs = meta.get("matched_programs", [])
+            print(f"chat_history {chat_hist} in on_chat_submit()")
 
             # append user message
             chat_hist.append({"role": "user", "content": user_msg})
-
+            
+            print(f"session_id {session_id} in on_chat_submit()")
             assistant_msg, err = call_chat_api(
                 user_msg,
-                user_profile,
-                matched_programs,
+                session_id
             )
 
             if err:
@@ -322,13 +316,6 @@ def create_gradio_app():
 
             chat_hist.append({"role": "assistant", "content": assistant_msg})
 
-            # keep metadata on first message
-            if chat_hist:
-                chat_hist[0]["metadata"] = {
-                    "user_profile": user_profile,
-                    "matched_programs": matched_programs,
-                }
-
             return (
                 chat_hist,
                 "",
@@ -338,7 +325,7 @@ def create_gradio_app():
 
         send_button.click(
             fn=on_chat_submit,
-            inputs=[user_input, chatbot],
+            inputs=[user_input, chatbot, session_state],
             outputs=[chatbot, user_input, chat_error_md],
         )
 

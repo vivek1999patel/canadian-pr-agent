@@ -63,6 +63,7 @@ async def profile_router(profile: UserProfile) -> dict:
                 matched_programs=matched_pr_programs,
                 initial_llm_response=llm_response,
             )
+            print(f"session_id {state.session_id} ceated from routes_profile.py file")
         except (SessionError, RedisSessionStoreError, InvalidSessionData) as e:
             logger.error(f"Failed to create session for /match-program: {e}")
             raise HTTPException(
@@ -111,6 +112,7 @@ async def chat_router(request: ChatRequest) -> ChatResponse:
     session_id = request.session_id
     user_message = request.user_message
 
+    print(f"session_id {session_id} in /chat endpoint in routes_profile.py")
     try:
         # 1. retrieve session
         try:
