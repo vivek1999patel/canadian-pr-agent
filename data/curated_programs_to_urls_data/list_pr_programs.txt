@@ -112,15 +112,3 @@ PR_PROGRAMS = [
     "Northwest Territories Nominee Program - Entry Level/Semi-Skilled Occupations",
     "Northwest Territories Nominee Program - Business Stream",
 ]
-
-
-{
-    "Canadian Experience Class (CEC)": [
-        "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/who-can-apply/canadian-experience-class.html", # General Information
-        "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents.html#wb-cont", # Required Documents
-        "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/create-profile.html#wb-cont", # How to create profile
-        "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/apply-permanent-residence.html#wb-cont", # Apply for Permenant residence
-        "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/after-apply.html#wb-cont", # What to expect after application
-        "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/application-approved.html#wb-cont" # What to expect if application is approved
-    ]
-}
