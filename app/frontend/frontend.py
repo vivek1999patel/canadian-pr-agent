@@ -7,15 +7,12 @@ BACKEND_URL = "http://localhost:8000"
 SEARCH_ENDPOINT = f"{BACKEND_URL}/api/v1/match-program"
 CHAT_ENDPOINT = f"{BACKEND_URL}/api/v1/chat"
 
-
 CANADIAN_PROVINCES = [
     "Alberta", "British Columbia", "Manitoba", "New Brunswick",
     "Newfoundland and Labrador", "Northwest Territories", "Nova Scotia",
     "Nunavut", "Ontario", "Prince Edward Island", "Quebec",
     "Saskatchewan", "Yukon",
 ]
-
-
 EDUCATION_LEVELS = ["High School", "Diploma", "Bachelor", "Master", "PhD"]
 COUNTRIES = [
     "Canada", "United States", "United Kingdom", "India", "China",
@@ -54,7 +51,6 @@ def call_search_api(profile_dict: Dict[str, Any]) -> Tuple[List[Dict], str, str,
         )
         resp.raise_for_status()
         data = resp.json()
-        # print(f"session_id {data.get('session_id')} in call_search_api() in frontend.py")
         return (
             data.get("matched_programs", []),
             data.get("llm_response", ""),
@@ -106,10 +102,123 @@ def call_chat_api(
         return "", f"❌ Error: {str(e)}"
 
 
+def toggle_send_button(text: str):
+    text = (text or "").strip()
+    return gr.Button(interactive=bool(text))
+
+
 def create_gradio_app():
 
     with gr.Blocks(
         title="Canada PR Advisor",
+        fill_height=True,
+        css="""
+        .gradio-container {height: 100vh !important;}
+
+        /* Make the chatbot itself fill available vertical space */
+        #chatbot {height: calc(100vh - 350px) !important;}
+
+        /* Remove internal max-height on the scroll area */
+        #chatbot .wrap > div:nth-child(2) {
+            height: 100% !important;
+            max-height: none !important;
+        }
+
+        /* Single combined control */
+        #chat_row {
+            display: flex !important;
+            align-items: center !important;
+            gap: 0 !important;
+
+            background-color: var(--block-background-fill) !important;
+            border-radius: 8px !important;
+            border: 1px solid var(--border-color-primary) !important;
+            overflow: hidden !important;
+
+            padding-left: 18px !important;
+            padding-right: 0 !important;
+        }
+
+        /* Textbox wrapper should take remaining space */
+        #chat_input {
+            flex: 1 1 auto !important;
+        }
+
+        /* Textbox: borderless & full-height */
+        #chat_input textarea {
+            border: none !important;
+            box-shadow: none !important;
+            background: transparent !important;
+            padding-left: 0 !important;
+            resize: none !important;
+            overflow-y: hidden !important;
+            height: 38px !important;
+        }
+
+        /* Wrapper for send button */
+        #send_btn {
+            flex: 0 0 24px !important;
+            width: 24px !important;
+            min-width: 24px !important;
+            height: 100% !important;
+        }
+
+        /* Actual send button icon */
+        #send_btn button {
+            width: 100% !important;
+            height: 100% !important;
+
+            padding: 0 4px !important;
+            border: none !important;
+            border-radius: 0 !important;
+            background: transparent !important;
+
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            font-size: 14px !important;
+            color: var(--body-text-color) !important;
+        }
+
+        /* Disabled state: subtle */
+        #send_btn button[disabled] {
+            opacity: 0.35 !important;
+        }
+
+        /* Margin around Step 2 heading */
+        #chat_heading {
+            margin-top: 16px !important;
+            margin-bottom: 12px !important;
+            margin-left: 8px !important;
+        }
+
+        /* Header row for title + End button */
+        #chat_header_row {
+            display: flex !important;
+            align-items: center !important;
+        }
+
+        /* Push End button to the right */
+        #chat_header_row > .wrap:last-child,
+        #chat_header_row > div:last-child {
+            margin-left: auto !important;
+        }
+
+        /* Compact End button styling */
+        #end_chat_btn {
+            flex: 0 0 auto !important;
+        }
+
+        #end_chat_btn button {
+            min-width: 48px !important;
+            padding: 4px 12px !important;
+            height: 32px !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            font-size: 12px !important;
+        }
+        """,
     ) as demo:
         session_state = gr.State("")
 
@@ -185,20 +294,38 @@ def create_gradio_app():
             )
 
         with gr.Group(visible=False) as chat_section:
-            gr.Markdown("## Step 2: Chat About Your PR Options")
+            with gr.Row(elem_id="chat_header_row"):
+                gr.Markdown(
+                    "## Chat About Your PR Options",
+                    elem_id="chat_heading",
+                )
+                end_chat_button = gr.Button(
+                    "End",
+                    variant="secondary",
+                    scale=0,
+                    elem_id="end_chat_btn",
+                )
+
             chatbot = gr.Chatbot(
                 label="PR Advisor Chat",
-                height=500,
                 show_label=False,
+                elem_id="chatbot",
             )
 
-            with gr.Row():
+            with gr.Row(elem_id="chat_row"):
                 user_input = gr.Textbox(
-                    label="Ask a follow-up question",
-                    placeholder="e.g., What are my eligibility gaps?",
-                    lines=2,
+                    placeholder="Ask a follow-up",
+                    show_label=False,
+                    lines=1,
+                    scale=9,
+                    elem_id="chat_input",
                 )
-                send_button = gr.Button("Send", variant="primary")
+                send_button = gr.Button(
+                    value="➤",
+                    variant="secondary",
+                    interactive=False,
+                    elem_id="send_btn",
+                )
 
             chat_error_md = gr.Markdown(value="", visible=False)
             back_button = gr.Button("← Back to Edit Profile", variant="secondary")
@@ -233,7 +360,9 @@ def create_gradio_app():
 
             profile_dict = {
                 "current_country": country,
-                "current_province": province if country and country.lower().startswith("canada") else None,
+                "current_province": (
+                    province if country and country.lower().startswith("canada") else None
+                ),
                 "has_canadian_education": has_can_edu,
                 "education_level": edu_level,
                 "total_years_experience": total_exp,
@@ -241,7 +370,6 @@ def create_gradio_app():
                 "occupation": occ.strip() or None,
             }
 
-            # call backend
             matched_programs, llm_response, session_id, api_err = call_search_api(profile_dict)
 
             if api_err:
@@ -255,11 +383,10 @@ def create_gradio_app():
                 )
 
             print(f"session_id {session_id} in on_find_programs_clicked()")
-            # encode profile + matched_programs in first assistant message metadata
             chat_history = [
                 {"role": "assistant", "content": llm_response}
             ]
-            
+
             print(f"chat_history {chat_history} in on_find_programs_clicked()")
             return (
                 gr.update(value="", visible=False),            # error_md
@@ -298,13 +425,12 @@ def create_gradio_app():
             chat_hist = chat_hist or []
             print(f"chat_history {chat_hist} in on_chat_submit()")
 
-            # append user message
             chat_hist.append({"role": "user", "content": user_msg})
-            
+
             print(f"session_id {session_id} in on_chat_submit()")
             assistant_msg, err = call_chat_api(
                 user_msg,
-                session_id
+                session_id,
             )
 
             if err:
@@ -322,6 +448,11 @@ def create_gradio_app():
                 gr.update(value="", visible=False),
             )
 
+        user_input.input(
+            fn=toggle_send_button,
+            inputs=user_input,
+            outputs=send_button,
+        )
 
         send_button.click(
             fn=on_chat_submit,
@@ -331,17 +462,24 @@ def create_gradio_app():
 
         def go_back(chat_hist):
             return (
-                gr.update(visible=True),
-                gr.update(visible=False),
-                [],
-                gr.update(value="", visible=False),
+                gr.update(visible=True),            # form_section
+                gr.update(visible=False),           # chat_section
+                [],                                 # chatbot
+                gr.update(value="", visible=False), # chat_error_md
+                "",                                 # session_state
             )
-
 
         back_button.click(
             fn=go_back,
             inputs=[chatbot],
-            outputs=[form_section, chat_section, chatbot, chat_error_md],
+            outputs=[form_section, chat_section, chatbot, chat_error_md, session_state],
+        )
+
+        # End button uses same behavior as back_button
+        end_chat_button.click(
+            fn=go_back,
+            inputs=[chatbot],
+            outputs=[form_section, chat_section, chatbot, chat_error_md, session_state],
         )
 
     return demo
