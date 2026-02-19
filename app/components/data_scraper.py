@@ -1,13 +1,18 @@
-import json
 import time
 import requests
+import logging
 from pathlib import Path
 from bs4 import BeautifulSoup
 from selenium import webdriver
 from selenium.webdriver.common.by import By
+from requests.exceptions import RequestException, Timeout, ConnectionError
+from selenium.common.exceptions import ( 
+    NoSuchElementException, 
+    WebDriverException, 
+    TimeoutException
+)
 
-PR_PROGRAM_MAPPING_FILE = "../../data/curated_programs_to_urls_data/20_pr_programs_to_urls_mapping.json"
-SCRAPPED_DATA_BASE_PATH = "../../data/scrapped_data"
+logger = logging.getLogger(__name__)
 
 # Function to check if webpage is static or dynamic
 def is_static_enough(html: str) -> bool:
@@ -32,77 +37,70 @@ def is_static_enough(html: str) -> bool:
 
 # Function to scrap content from webpage
 def scrap_content_from_url(url):
+    logger.info(f"Scraping content from {url}...")
+    driver = None
     try:
         response = requests.get(url)
         content = ""
         if is_static_enough(response.text):
+            logger.info(f"{url} is static.")
             # Performs scraping for static webpages
             soup = BeautifulSoup(response.text, "html.parser")
             content = soup.find("main")
             content = content.get_text(" ", strip=True)
             content = " ".join(content.split())
-            return content
         else:
+            logger.info(f"{url} requires dynamic scraping.")
             # Performs scraping for dynamic webpages
             driver = webdriver.Chrome()
             driver.get(url)
             content = driver.find_element(By.TAG_NAME, "main")
             content = content.text
             time.sleep(5)
-            return content
+
+        logger.info(f"Successfully scapped content for {url}")
+        return content
+    except (Timeout, ConnectionError, RequestException) as e:
+        logger.exception(f"HTTP request failed for {url}")
+        raise RuntimeError(f"Failed to fetch {url}") from e
         
-    except Exception as e:
-        print("Error scraping content from {url}", e)
+    except (NoSuchElementException, WebDriverException, TimeoutException) as e:
+        logger.exception(f"Selenium failed for {url}")
+        raise RuntimeError(f"Dynamic scrape failed for {url}") from e
+        
+    except ValueError as e:
+        logger.error(f"Parsing error: {e}")
+        raise
+        
+    except Exception as e:  # Unexpected
+        logger.exception(f"Unexpected error scraping {url}")
+        raise RuntimeError(f"Scraper crashed: {e}") from e
+    
+    finally:
+        if driver:
+            driver.quit()
 
 # Function to create folder if it doesn't exist
 def create_folder(path):
+    logger.info(f"Creating folder {path}.")
     folder_path = Path(path)
-
     try:
         # Create the directory structure, creating parents as needed and ignoring if it already exists
         folder_path.mkdir(parents=True, exist_ok=True)
-        print(f"Directory structure '{folder_path}' created or already exists.")
+        logger.info(f"Directory structure for '{folder_path}' created or already exists.")
     except OSError as e:
-        print(f"Error creating directory: {e}")
+        logger.exception(f"An OS error occured while creating directory {folder_path}: {e}")
+        raise
 
 # Function to store content in file for each program
 def store_scrapped_content(path, content):
     try:
         with open(f"{path}", "a", encoding="utf-8") as file:
             file.write(content)
-    except Exception as e:
-        print("Error storing data", e)
-
-# Function to load JSON data
-def load_json(file_path):
-    try:
-        with open(file_path, 'r') as file:
-            pr_programs = json.load(file)
-
-            return pr_programs
-    except Exception as e:
-        print("Error loading JSON data", e)
-
-# Function to loop over through each Pr program and it's URLs to extract and store content.
-def extract_and_store_content(version):
-    try:
-        # Load JSON data
-        pr_programs = load_json(PR_PROGRAM_MAPPING_FILE)
-
-        # Loop through each pr program
-        for key, value in pr_programs.items():
-            # Create python folder to store content
-            create_folder(f"{SCRAPPED_DATA_BASE_PATH}/{key}/{version}")
-            print("Scraping content for {key}...")
-            for index, url in enumerate(value):
-                # Call function extract the content
-                content = scrap_content_from_url(url)
-                # Call function to store scrapped content
-                path = f"{SCRAPPED_DATA_BASE_PATH}/{key}/{version}/content.html"
-                store_scrapped_content(path, content)
-
-    except Exception as e:
-        print("Error extracting and storing content", e)
-
-if __name__ == "__main__":
-    extract_and_store_content("v2")
+    except (FileNotFoundError, PermissionError, OSError) as e:
+        logger.exception(f"File write failed for {path}")
+        # Bubble up as a pipeline-level error
+        raise RuntimeError(f"Failed to store scraped content at {path}") from e
+    except (TypeError, ValueError) as e:
+        logger.exception(f"Invalid content passed to store_scrapped_content for {path}")
+        raise

@@ -1,23 +1,26 @@
-# TO-DO
-# 1. Instantiate weaviate client
-# 2. Create weaviate collection
-# 3. Ingest data into weaviate database
-#   3.1 Create Search Text
-#   3.2 Flattern URLs
-
 import json
+import logging
+import weaviate
 import weaviate.classes.config as wvc
 from app.utils.data_utils.data_utils import embed_text
 from weaviate.classes.config import Property, DataType
 from app.utils.data_utils.weaviate_utils import instantiate_weaviate_client
+from weaviate.exceptions import UnexpectedVectorStatus, WeaviateInsertInvalidPropertyError
+
+logger = logging.getLogger(__name__)
 
 def create_weaviate_collection():
+    """Create (or verify) PR programs collection."""
+
+    logger.info("Creating Weaviate Collection.")
     client = None
+
     try:
         client=instantiate_weaviate_client()
-        print("Checking if weaviate collection already exists.")
+        logger.info("Checking 'pr_programs' collection...")
+
         if not client.collections.exists("pr_programs"):
-            print("Weaviate collection doesn't exist, it's being created.")
+            logger.info("Creating 'pr_programs' collection (51 properties)...")
             client.collections.create(
                 "pr_programs",
                 properties=[
@@ -113,18 +116,44 @@ def create_weaviate_collection():
                 ],
                 vector_config=wvc.Configure.Vectors.self_provided(),
             )
-            print("Weaviate collection created successfully with schema.")
+            logger.info("✅ 'pr_programs' collection created")
         else:
-            print("Weaviate collection already exists.")
+            logger.info("✅ 'pr_programs' collection exists")
+        return client
+    
+    except weaviate.WeaviateSchemaError as e:
+        logger.exception("Invalid collection schema")
+        raise RuntimeError("Bad schema") from e
+    
     except Exception as e:
-        print(f"Failed to create or check weaviate collection: {str(e)}.")
-        raise RuntimeError("Failed to create Weaviate collection") from e
-    finally:
-        if client:
-            client.close()
+        logger.exception("Collection setup failed")
+        raise RuntimeError("Cannot setup Weaviate collection") from e
 
 def build_search_text(program: dict) -> str:
-    """Build a rich semantic text field for vector search from one program JSON."""
+    """
+    Build optimized semantic search text for Weaviate vectorization.
+    
+    Concatenates key PR program fields into structured, query-friendly format.
+    Filters empty strings, uses semantic separators for better embeddings.
+    
+    Args:
+        program: Dict with PR schema fields
+        
+    Returns:
+        Single string (~500-2000 chars) optimized for semantic search
+        
+    Example:
+        "Express Entry | Jurisdiction: Federal | Ideal for: Skilled workers | 
+         Language: CLB 7 | Work: 1 year recent..."
+    """
+
+    if not isinstance(program, dict):
+        raise TypeError(f"Expected dict, got {type(program)}")
+    
+    if not program.get("program_name"):
+        logger.warning("Building search text for nameless program")
+    
+    logger.debug(f"Building search text for: {program.get('program_name', 'Unnamed')}")
     ideal_for_list = program.get("ideal_for") or []
 
     parts = [
@@ -192,9 +221,40 @@ def build_search_text(program: dict) -> str:
         f"Data source: {program.get('data_source', '')}",
     ]
 
-    return " | ".join(p for p in parts if p)
+    search_text = " | ".join(part.strip() for part in parts if part.strip())
+
+    logger.debug(f"Search text length: {len(search_text)} chars")
+    return search_text
 
 def flatten_program_urls(program: dict) -> dict:
+    """
+    Normalize inconsistent URL formats into Weaviate schema fields.
+    
+    Handles 3 input formats:
+    1. `program_urls: ["https://ircc.ca/express"]` → official_main
+    2. `program_urls: [{"url": "https://...", "url_type": "eligibility"}]` → typed
+    3. Missing/None/empty → empty lists
+    
+    Args:
+        program: PR program dict (may/may not have 'program_urls')
+        
+    Returns:
+        Dict with Weaviate-ready URL fields:
+            - program_urls_raw: JSON string (original)
+            - program_urls_official_main: List[str]
+            - program_urls_eligibility: List[str]  
+            - program_urls_application: List[str]
+            
+    Example:
+        >>> flatten_program_urls({"program_urls": ["https://ircc.ca"]})
+        {
+            "program_urls_raw": '["https://ircc.ca"]',
+            "program_urls_official_main": ["https://ircc.ca"],
+            "program_urls_eligibility": [],
+            "program_urls_application": []
+        }
+    """
+    
     urls = program.get("program_urls") or []
 
     # If it's a list of strings, just treat them as 'official_main' or generic
@@ -217,17 +277,23 @@ def flatten_program_urls(program: dict) -> dict:
 
 def ingest_program_into_weaviate(program: dict):
     """
-    Insert ONE PR program into Weaviate, using the optimized universal schema.
-    Assumes the Weaviate collection 'pr_programs' already exists with matching properties.
+    Insert ONE PR program into Weaviate 'pr_programs' collection.
+    
+    Args:
+        program: Dict with PR program data matching schema
+        
+    Returns:
+        Object UUID on success, None on skip
+        
+    Raises:
+        RuntimeError: Connection, schema, or insert failures
     """
+
     client = None
+    program_name = program["program_name"]
+    logger.info(f"Ingesting PR program: {program_name}")
     try:
         client=instantiate_weaviate_client()
-
-        program_name = program.get("program_name", "")
-        print(f"Inserting program {program_name} into Weaviate database.")
-
-        # Build search_text and flatten URLs
         search_text = build_search_text(program)
         url_fields = flatten_program_urls(program)
         ideal_for_list = program.get("ideal_for") or []
@@ -328,10 +394,26 @@ def ingest_program_into_weaviate(program: dict):
             properties=obj,
             vector=vector,
         )
-        print(f"Program {program_name} inserted into Weaviate.")
+
+        logger.info(f"✅ Inserted {program_name})")
+        
+    except ValueError as e:
+        logger.exception(f"Invalid program data: {program_name}")
+        raise
+        
+    except (weaviate.exceptions.UnexpectedVectorStatus, 
+            WeaviateInsertInvalidPropertyError) as e:
+        logger.exception(f"Vector/property error: {program_name}")
+        raise RuntimeError(f"Invalid data for {program_name}") from e
+        
+    except weaviate.exceptions.WeaviateGRPCError as e:
+        logger.exception(f"Weaviate server error: {program_name}")
+        raise RuntimeError("Weaviate service issue") from e
+        
     except Exception as e:
-        print(f"Failed to insert data into Weaviate: {str(e)}.")
-        raise RuntimeError("Failed to insert data into Weaviate") from e
+        logger.exception(f"Failed to ingest: {program_name}")
+        raise RuntimeError(f"Program insert failed: {program_name}") from e
+        
     finally:
         if client:
             client.close()
