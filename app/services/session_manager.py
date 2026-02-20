@@ -29,18 +29,26 @@ class RedisSessionStoreError(SessionError):
 # Session Manager
 class SessionManager:
     """
-    High-level API for managing chat sessions.
-
-    Responsibilities:
-    - Create new session (on /match-program)
-    - Load existing session (on /chat)
-    - Append messages, enforce turn limit, update timestamps
-    - Persist to Redis via redis_client helpers
+    Centralized session management for PR chat conversations.
+    
+    MANAGES:
+    - Session lifecycle (create/load/append/delete)
+    - Conversation truncation (max 10 turns)
+    - Redis TTL enforcement (12hr)
+    - Defensive data validation
+    
+    USAGE:
+        manager = SessionManager()
+        state = manager.create_session(profile, programs, initial_response)
+        state = manager.append_user_message(state, "What's CRS?")
+        state = manager.append_assistant_message(state, llm_answer)
     """
 
     def __init__(self, ttl_seconds: int = SESSION_TTL_SECONDS, max_turns: int = MAX_TURNS):
+        """Initialize with configurable TTL and conversation limits."""
         self.ttl_seconds = ttl_seconds
         self.max_turns = max_turns
+        logger.debug(f"SessionManager init: TTL={ttl_seconds}s, max_turns={max_turns}")
 
     # Public API
     def create_session(
@@ -49,12 +57,9 @@ class SessionManager:
             matched_programs: List[Dict[str, Any]],
             initial_llm_response: str,
     ) -> SessionState:
-        """
-        Create a new session with:
-        - profile
-        - matched programs
-        - initial assistant message as first conversation turn
-        """
+        """Create new session with initial assistant message."""
+        logger.info("Creating new chat session")
+
         if not initial_llm_response or not initial_llm_response.strip():
             raise SessionError("Initial LLM response cannot be empty")
 
@@ -80,9 +85,9 @@ class SessionManager:
         return state
     
     def get_session(self, session_id: str) -> SessionState:
-        """
-        Load session from Redis, or raise SessionNotFound.
-        """
+        """Load session from Redis or raise SessionNotFound."""
+        logger.debug(f"Loading session: {session_id}")
+
         if not session_id or not session_id.strip():
             raise SessionError("Session_id cannot be empty.")
 
@@ -93,7 +98,7 @@ class SessionManager:
             raise RedisSessionStoreError(f"Error loading session {session_id}") from e
         
         if raw is None:
-            logger.warning(f"Session not found or expired: {session_id}")
+            logger.warning(f"Session expired/missing: {session_id}")
             raise SessionNotFound(f"Session {session_id} not found or expired")
         
         # Ensure session_id is present in stored data
@@ -103,16 +108,15 @@ class SessionManager:
         try:
             state = SessionState.model_validate(raw)
         except Exception as e:
-            logger.error(f"Malformed session data for {session_id}: {e}")
+            logger.error(f"Invalid session data {session_id}: {e}", exc_info=True)
             raise InvalidSessionData(f"Malformed session data: {e}") from e
         
         state.last_accessed = datetime.now(timezone.utc)
+        logger.debug(f"Session loaded: {session_id} (turns={len(state.conversation)})")
         return state
     
     def append_user_message(self, state: SessionState, content: str) -> SessionState:
-        """
-        Add a user message to the conversation (in-memory only).
-        """
+        """Append user message (in-memory, truncates if needed)."""
         if not content or not content.strip():
             raise SessionError("User message cannot be empty.")
 
@@ -126,6 +130,8 @@ class SessionManager:
         """
         Add an assistant message to the conversation and persist state.
         """
+        logger.debug(f"Appending user message to {state.session_id}")
+
         if not content or not content.strip():
             raise SessionError("Assistant message cannot be empty.")
 
@@ -135,20 +141,17 @@ class SessionManager:
 
         try:
             self._save_state(state)
-            logger.info(
-                f"Appended assistant message and saved session {state.session_id} "
-                f"(turns={state.turn_count})"
-            )
+            logger.info(f"Session persisted: {state.session_id} (turns={state.turn_count})")
         except Exception as e:
-            logger.error(f"Failed to persist session {state.session_id}: {e}")
+            logger.error(f"Failed to persist {state.session_id}: {e}", exc_info=True)
             raise RedisSessionStoreError(f"Failed to persist session {state.session_id}") from e
         
         return state
     
     def delete_session(self, session_id: str) -> None:
-        """
-        Delete session from Redis (idempotent).
-        """
+        """Delete session (idempotent)."""
+        logger.debug(f"Deleting session: {session_id}")
+
         if not session_id or not session_id.strip():
             raise SessionError("session_id cannot be empty.")
         
@@ -156,19 +159,13 @@ class SessionManager:
             delete_session_data(session_id)
             logger.info(f"Deleted session {session_id}")
         except Exception as e:
-            logger.error(f"Failed to delete session {session_id}: {e}")
+            logger.error(f"Failed to delete {session_id}: {e}", exc_info=True)
             raise RedisSessionStoreError(f"Failed to delete session {session_id}") from e
     
     # Internal Helper Functions
     def _truncate_if_needed(self, state: SessionState) -> None:
-        """
-        Enforce max_turns on conversation length.
+        """Keep first message + last (max_turns-1) messages.""" 
 
-        Policy:
-        - If len(conversation) <= max_turns: no-op
-        - If > max_turns: keep first message (initial recommendation)
-          + last (max_turns - 1) messages.
-        """
         conv = state.conversation
         if len(conv) <= self.max_turns:
             return
@@ -176,10 +173,7 @@ class SessionManager:
         # Keep first + last message
         keep_tail = self.max_turns - 1
         state.conversation = [conv[0]] + conv[-keep_tail:]
-        logger.info(
-            f"Truncated conversation for session {state.session_id} "
-            f"to {len(state.conversation)} messages"
-        )
+        logger.debug(f"Truncated {state.session_id} to {len(state.conversation)} turns")
  
     def _save_state(self, state: SessionState) -> None:
         """
@@ -188,6 +182,7 @@ class SessionManager:
         data = state.model_dump()
         try:
             set_session_data(state.session_id, data, ttl_seconds=self.ttl_seconds)
+            logger.debug(f"Saved session {state.session_id} to Redis")
         except Exception as e:
-            logger.error(f"Redis error while saving session {state.session_id}: {e}")
+            logger.error(f"Redis save failed {state.session_id}: {e}", exc_info=True)
             raise RedisSessionStoreError(f"Error saving session {state.session_id}") from e

@@ -8,6 +8,23 @@ logger = logging.getLogger(__name__)
 load_dotenv()
 
 def get_model_prompt(user_profile, pr_programs):
+    """
+    Generate structured GPT prompt for PR program recommendations.
+    
+    Renders fixed template with:
+    - User profile JSON
+    - Candidate programs list  
+    - Strict ranking + explanation rules
+    
+    Args:
+        user_profile: Profile dict/string (JSON serialized in prompt)
+        pr_programs: List[Dict] from Weaviate search
+        
+    Returns:
+        Complete GPT-4o-mini prompt (~2k-10k tokens)
+    """
+    logger.debug(f"Building GPT prompt ({len(pr_programs)} programs)")
+
     prompt = f"""
     You are a Canada PR advisor. Given this user profile and the list of filtered PR programs with their descriptions and requirements, 
     you must first decide which programs are the best fit, then present a ranked recommendation.
@@ -58,16 +75,43 @@ def get_model_prompt(user_profile, pr_programs):
     - If multiple programs are very similar, say so explicitly.
     """
 
+    logger.debug(f"GPT prompt built ({len(prompt)} chars)")
     return prompt
 
 def generate_llm_response(user_profile, pr_programs):
+    """
+    Generate natural language response using GPT-4o-mini.
+    
+    Flow (preserved):
+    1. Init OpenAI client
+    2. Build prompt from helpers
+    3. Chat completion call
+    4. Extract content → return
+    
+    Args:
+        user_profile: Profile/query text
+        pr_programs: Candidate programs list
+        
+    Returns:
+        LLM response string
+    """
+
     try:
-        logger.info("Calling LLM to generate response.")
+        logger.info("Calling GPT-4o-mini for PR response...")
+        logger.debug(f"Profile snippet: {str(user_profile)[:100]}...")
+        logger.debug(f"Programs: {len(pr_programs)} candidates")
+
+        # Initialize OpenAI Client (original)
+        api_key = os.getenv('OPENAI_API_KEY')
+        if not api_key:
+            raise ValueError("OPENAI_API_KEY missing")
+        
         # Initialize OpenAI Client
-        client = OpenAI(api_key=os.getenv('OPENAI_API_KEY'))
+        client = OpenAI(api_key=api_key)
 
         prompt = get_model_prompt(user_profile, pr_programs)
-        # Define the model and the input prompt
+
+        # Original API call
         response = client.chat.completions.create(
             model = 'gpt-4o-mini',
             messages = [
@@ -81,9 +125,11 @@ def generate_llm_response(user_profile, pr_programs):
                 }
             ]
         )
-        logger.info("LLM has generated the response.")
 
-        return response.choices[0].message.content
+        llm_content = response.choices[0].message.content
+        logger.info(f"✅ GPT response generated ({len(llm_content)} chars)")
+        return llm_content
+    
     except Exception as e:
         logger.error(f"Failed to generate response from LLM {str(e)}")
         raise
