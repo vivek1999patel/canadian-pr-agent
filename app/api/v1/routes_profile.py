@@ -17,6 +17,7 @@ logger = logging.getLogger(__name__)
 router = APIRouter()
 session_manager = SessionManager()
 
+
 @router.post("/match-program")
 async def profile_router(profile: UserProfile) -> dict:
     logger.info("/match-program is being called.")
@@ -33,7 +34,7 @@ async def profile_router(profile: UserProfile) -> dict:
         #         "message": "Recommendations generated successfully.",
         #     }
         # else:
-        
+
         response: dict = run_pr_agent(profile_dict)
 
         if "llm_response" not in response:
@@ -48,7 +49,7 @@ async def profile_router(profile: UserProfile) -> dict:
                 status_code=500,
                 detail="Could not find matching programs. Please try again later.",
             )
-        
+
         llm_response = response["llm_response"]
         matched_pr_programs = response["matched_pr_programs"]
 
@@ -84,11 +85,11 @@ async def profile_router(profile: UserProfile) -> dict:
             )
 
         return {
-                "status": "success",
-                "llm_response": response["llm_response"],
-                "matched_programs": response["matched_pr_programs"],
-                "session_id": state.session_id,
-                "message": "Recommendations generated successfully.",
+            "status": "success",
+            "llm_response": response["llm_response"],
+            "matched_programs": response["matched_pr_programs"],
+            "session_id": state.session_id,
+            "message": "Recommendations generated successfully.",
         }
 
         return response
@@ -105,6 +106,7 @@ async def profile_router(profile: UserProfile) -> dict:
             status_code=500,
             detail="An unexpected error occurred while generating recommendations. Please try again later.",
         )
+
 
 @router.post("/chat", response_model=ChatResponse)
 async def chat_router(request: ChatRequest) -> ChatResponse:
@@ -135,9 +137,9 @@ async def chat_router(request: ChatRequest) -> ChatResponse:
             logger.warning(f"/chat: session not found or expired: {session_id}")
             raise HTTPException(
                 status_code=404,
-                detail="Your session has expired. Please start a new conversation."
+                detail="Your session has expired. Please start a new conversation.",
             )
-        
+
         # 2. Append user message (in-memory, with truncation)
         state = session_manager.append_user_message(state, user_message)
 
@@ -147,7 +149,7 @@ async def chat_router(request: ChatRequest) -> ChatResponse:
                 user_profile_info=state.user_profile,
                 matched_program=state.matched_programs,
                 conversation=state.conversation,
-                user_message=user_message
+                user_message=user_message,
             )
         except Exception as e:
             logger.error(f"/chat: failed to generate LLM answer: {e}")
@@ -155,14 +157,14 @@ async def chat_router(request: ChatRequest) -> ChatResponse:
                 status_code=500,
                 detail="I could not generate an answer to your question. Please try again.",
             )
-        
+
         if not assistant_answer or not assistant_answer.strip():
             logger.error("/chat: LLM returned empty assistant_answer")
             raise HTTPException(
                 status_code=500,
                 detail="I could not generate an answer to your question. Please try again.",
             )
-        
+
         # 4. Append assistant message and persist updated session
         try:
             state = session_manager.append_assistant_message(state, assistant_answer)
@@ -172,7 +174,7 @@ async def chat_router(request: ChatRequest) -> ChatResponse:
                 status_code=500,
                 detail="Your answer was generated, but we could not save the conversation. Please try again.",
             )
-        
+
         # 5) Build response payload
         return ChatResponse(
             status="success",
@@ -180,7 +182,7 @@ async def chat_router(request: ChatRequest) -> ChatResponse:
             turn_count=state.turn_count,
             session_active=True,
         )
-    
+
     except HTTPException:
         # Pass through HTTPExceptions as raised above
         raise
@@ -190,6 +192,7 @@ async def chat_router(request: ChatRequest) -> ChatResponse:
             status_code=500,
             detail="An unexpected error occurred while answering your question. Please try again later.",
         )
+
 
 @router.get("/health")
 async def health_check():

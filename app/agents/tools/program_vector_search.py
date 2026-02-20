@@ -8,49 +8,50 @@ from app.utils.data_utils.weaviate_utils import instantiate_weaviate_client
 
 logger = logging.getLogger(__name__)
 
+
 def build_jurisdiction_filter(profile: Dict) -> Filter | None:
     """
     Build jurisdiction OR filter for Canadian applicants.
-    
+
     Logic (preserved):
     1. Start with Federal
-    2. Canada applicants → add current_province  
+    2. Canada applicants → add current_province
     3. any_of() all jurisdictions
-    
+
     Args:
         profile: UserProfile dict
-        
+
     Returns:
         Filter.any_of(["Federal", "Ontario"]) or None
     """
 
     allowed = {"Federal"}
 
-    if isinstance(profile.current_country, str) and profile.current_country.lower().startswith("canada"):
+    if isinstance(
+        profile.current_country, str
+    ) and profile.current_country.lower().startswith("canada"):
         current_province = (profile.current_province or "").strip()
         if current_province:
             allowed.add(current_province)
 
-    j_filters = [
-        Filter.by_property("jurisdiction").equal(j)
-        for j in allowed
-    ]
+    j_filters = [Filter.by_property("jurisdiction").equal(j) for j in allowed]
 
     logger.debug(f"Jurisdiction filter: {list(allowed)}")
     return Filter.any_of(j_filters)
 
+
 def build_where_filter_from_profile(profile: Dict) -> Filter | None:
     """
     Build Weaviate Filter clause from UserProfile (relaxed for recall).
-    
+
     Constructs AND filters:
     1. Jurisdiction match (if specified)
-    2. Work exp: NOT required OR meets min_years  
+    2. Work exp: NOT required OR meets min_years
     3. Exclude Family Sponsorship (economic focus)
-    
+
     Args:
         profile: UserProfile dict
-        
+
     Returns:
         Filter (all_of) or None (no constraints)
     """
@@ -88,19 +89,20 @@ def build_where_filter_from_profile(profile: Dict) -> Filter | None:
     logger.debug(f"Built filter with {len(filters)} clauses")
     return result
 
+
 def format_weaviate_response(response) -> List[Dict[str, Any]]:
     """
     Transform Weaviate QueryResponse → standardized program dicts.
-    
+
     Flow (unchanged):
     1. Iterate response.objects
-    2. Copy obj.properties 
+    2. Copy obj.properties
     3. Add certainty score from metadata (0.0-1.0)
     4. Append to results
-    
+
     Args:
         response: Weaviate near_vector QueryReturn
-        
+
     Returns:
         List[Dict] with properties + 'certainty' score
     """
@@ -112,37 +114,42 @@ def format_weaviate_response(response) -> List[Dict[str, Any]]:
 
         # Add certainty score (0.0-1.0, higher = more similar)
         if obj.metadata and obj.metadata.certainty is not None:
-            program['certainty'] = float(obj.metadata.certainty)  # Vector similarity score [web:2][web:91]
+            program["certainty"] = float(
+                obj.metadata.certainty
+            )  # Vector similarity score [web:2][web:91]
         else:
-            program['certainty'] = None
+            program["certainty"] = None
 
         formatted_results.append(program)
 
     logger.debug(f"Formatted {len(formatted_results)} Weaviate objects")
     return formatted_results
 
+
 def search_programs_by_profile(profile: Dict, query_text: str) -> List[Dict[str, Any]]:
     """
     Hybrid vector search for PR programs matching user profile.
-    
+
     Flow (unchanged):
     1. Embed query_text → search_vector
     2. Connect Weaviate client
     3. Build profile filters (optional)
     4. near_vector query (filtered or pure semantic)
     5. Format + return top-10 results
-    
+
     Args:
         profile: UserProfile dict (filters CRS, occupation, etc.)
         query_text: Semantic query from build_search_query()
-        
+
     Returns:
         List[Dict] formatted programs (with certainty scores)
     """
 
     client = None
     try:
-        logger.info(f"Searching programs (profile: {profile.get('occupation', 'general')})")
+        logger.info(
+            f"Searching programs (profile: {profile.get('occupation', 'general')})"
+        )
         logger.debug(f"Query embedding: {query_text[:100]}...")
 
         search_vector = embed_text(query_text)
@@ -171,11 +178,11 @@ def search_programs_by_profile(profile: Dict, query_text: str) -> List[Dict[str,
         logger.info(f"Found {len(response.objects)} programs")
         formatted_response = format_weaviate_response(response)
         return formatted_response
-    
+
     except Exception as e:
         logger.exception("Weaviate search failed")
         return []
-    
+
     finally:
         if client is not None:
             try:

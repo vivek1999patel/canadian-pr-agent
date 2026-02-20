@@ -1,5 +1,6 @@
 from pydantic import BaseModel, Field, field_validator
 
+
 class ChatRequest(BaseModel):
     session_id: str = Field(
         ...,

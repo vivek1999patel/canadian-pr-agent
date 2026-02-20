@@ -1,27 +1,30 @@
 import logging
 from typing import Dict, List, Any
 from app.components.data_scraper import (
-    create_folder, 
-    scrap_content_from_url, 
-    store_scrapped_content
+    create_folder,
+    scrap_content_from_url,
+    store_scrapped_content,
 )
 from app.utils.data_utils.data_utils import read_json_file
 
 logger = logging.getLogger(__name__)
 
-PR_PROGRAM_MAPPING_FILE = "../../data/curated_programs_to_urls_data/15_programs_to_urls_mapping.json"
+PR_PROGRAM_MAPPING_FILE = (
+    "../../data/curated_programs_to_urls_data/15_programs_to_urls_mapping.json"
+)
 SCRAPPED_DATA_BASE_PATH = "../../data/scrapped_programs_data"
+
 
 # Function to loop over through each Pr program and it's URLs to extract and store content.
 def extract_and_store_content(version):
     """
     Original scraping pipeline - extracts content from PR program URLs and stores locally.
-    
+
     Flow (unchanged):
     1. Load programs→URLs JSON mapping
     2. For each program → create folder → scrape each URL → store content
     3. Log success/failure per program
-    
+
     Args:
         version: Folder version tag ("v2")
     """
@@ -57,7 +60,8 @@ def extract_and_store_content(version):
     except Exception as e:
         logger.exception("Pipeline failed")
         raise RuntimeError(f"Scraping pipeline crashed: {e}") from e
-    
+
+
 if __name__ == "__main__":
     try:
         extract_and_store_content("v2")

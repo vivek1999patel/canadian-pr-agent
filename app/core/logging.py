@@ -2,12 +2,13 @@ import logging
 from pathlib import Path
 from logging.handlers import RotatingFileHandler
 
+
 def setup_logging():
     try:
         root = logging.getLogger()
         if root.handlers:
             return
-        
+
         root.setLevel(logging.INFO)
 
         formatter = logging.Formatter(
@@ -28,11 +29,13 @@ def setup_logging():
         root.addHandler(file_handler)
 
         # Suppress httpx logging completely
-        logging.getLogger("httpx").setLevel(logging.CRITICAL) 
+        logging.getLogger("httpx").setLevel(logging.CRITICAL)
         # Suppress sentence_transformers verbose logs
         logging.getLogger("sentence_transformers").setLevel(logging.WARNING)
     except (OSError, PermissionError) as e:
         print(f"Logging setup failed {e}. Using console only Logging.")
         console = logging.StreamHandler()
-        console.setFormatter(logging.Formatter("%(asctime)s | %(levelname)s | %(name)s | %(message)s"))
+        console.setFormatter(
+            logging.Formatter("%(asctime)s | %(levelname)s | %(name)s | %(message)s")
+        )
         root.addHandler(console)

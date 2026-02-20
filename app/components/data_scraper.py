@@ -6,34 +6,41 @@ from bs4 import BeautifulSoup
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from requests.exceptions import RequestException, Timeout, ConnectionError
-from selenium.common.exceptions import ( 
-    NoSuchElementException, 
-    WebDriverException, 
-    TimeoutException
+from selenium.common.exceptions import (
+    NoSuchElementException,
+    WebDriverException,
+    TimeoutException,
 )
 
 logger = logging.getLogger(__name__)
 
+
 # Function to check if webpage is static or dynamic
 def is_static_enough(html: str) -> bool:
     soup = BeautifulSoup(html, "html.parser")
-    main = soup.find("main") or soup.find("article") or soup.find(id="content") or soup.body
+    main = (
+        soup.find("main")
+        or soup.find("article")
+        or soup.find(id="content")
+        or soup.body
+    )
     if not main:
         return False
-    
+
     text = main.get_text(separator=" ", strip=True)
     if len(text) < 1500:
         return False
-    
+
     keywords = ["Eligibility", "Who can apply", "How to apply", "Requirements"]
     if not any(k.lower() in text.lower() for k in keywords):
         return False
-    
+
     # crude JS-shell check
     if "enable javascript" in text.lower():
         return False
-    
+
     return True
+
 
 # Function to scrap content from webpage
 def scrap_content_from_url(url):
@@ -63,22 +70,23 @@ def scrap_content_from_url(url):
     except (Timeout, ConnectionError, RequestException) as e:
         logger.exception(f"HTTP request failed for {url}")
         raise RuntimeError(f"Failed to fetch {url}") from e
-        
+
     except (NoSuchElementException, WebDriverException, TimeoutException) as e:
         logger.exception(f"Selenium failed for {url}")
         raise RuntimeError(f"Dynamic scrape failed for {url}") from e
-        
+
     except ValueError as e:
         logger.error(f"Parsing error: {e}")
         raise
-        
+
     except Exception as e:  # Unexpected
         logger.exception(f"Unexpected error scraping {url}")
         raise RuntimeError(f"Scraper crashed: {e}") from e
-    
+
     finally:
         if driver:
             driver.quit()
+
 
 # Function to create folder if it doesn't exist
 def create_folder(path):
@@ -87,10 +95,15 @@ def create_folder(path):
     try:
         # Create the directory structure, creating parents as needed and ignoring if it already exists
         folder_path.mkdir(parents=True, exist_ok=True)
-        logger.info(f"Directory structure for '{folder_path}' created or already exists.")
+        logger.info(
+            f"Directory structure for '{folder_path}' created or already exists."
+        )
     except OSError as e:
-        logger.exception(f"An OS error occured while creating directory {folder_path}: {e}")
+        logger.exception(
+            f"An OS error occured while creating directory {folder_path}: {e}"
+        )
         raise
+
 
 # Function to store content in file for each program
 def store_scrapped_content(path, content):

@@ -8,15 +8,31 @@ SEARCH_ENDPOINT = f"{BACKEND_URL}/api/v1/match-program"
 CHAT_ENDPOINT = f"{BACKEND_URL}/api/v1/chat"
 
 CANADIAN_PROVINCES = [
-    "Alberta", "British Columbia", "Manitoba", "New Brunswick",
-    "Newfoundland and Labrador", "Northwest Territories", "Nova Scotia",
-    "Nunavut", "Ontario", "Prince Edward Island", "Quebec",
-    "Saskatchewan", "Yukon",
+    "Alberta",
+    "British Columbia",
+    "Manitoba",
+    "New Brunswick",
+    "Newfoundland and Labrador",
+    "Northwest Territories",
+    "Nova Scotia",
+    "Nunavut",
+    "Ontario",
+    "Prince Edward Island",
+    "Quebec",
+    "Saskatchewan",
+    "Yukon",
 ]
 EDUCATION_LEVELS = ["High School", "Diploma", "Bachelor", "Master", "PhD"]
 COUNTRIES = [
-    "Canada", "United States", "United Kingdom", "India", "China",
-    "Australia", "Germany", "France", "Other",
+    "Canada",
+    "United States",
+    "United Kingdom",
+    "India",
+    "China",
+    "Australia",
+    "Germany",
+    "France",
+    "Other",
 ]
 
 
@@ -33,7 +49,9 @@ def validate_profile_form(
         return False, "❌ Current Country is required."
     if not education_level or education_level.strip() == "":
         return False, "❌ Education Level is required."
-    if country.lower().startswith("canada") and (not province or province.strip() == ""):
+    if country.lower().startswith("canada") and (
+        not province or province.strip() == ""
+    ):
         return False, "❌ Current Province is required when living in Canada."
     if canadian_years_experience > total_years_experience:
         return False, "❌ Canadian work experience cannot exceed total work experience."
@@ -345,23 +363,30 @@ def create_gradio_app():
             can_exp = int(can_exp or 0)
 
             ok, err = validate_profile_form(
-                country, province, has_can_edu,
-                edu_level, total_exp, can_exp, occ,
+                country,
+                province,
+                has_can_edu,
+                edu_level,
+                total_exp,
+                can_exp,
+                occ,
             )
             if not ok:
                 return (
-                    gr.update(value=err, visible=True),        # error_md
-                    gr.update(value="", visible=False),        # loading_md
-                    [],                                        # chatbot
-                    gr.update(visible=True),                   # form_section
-                    gr.update(visible=False),                  # chat_section
+                    gr.update(value=err, visible=True),  # error_md
+                    gr.update(value="", visible=False),  # loading_md
+                    [],  # chatbot
+                    gr.update(visible=True),  # form_section
+                    gr.update(visible=False),  # chat_section
                     "",
                 )
 
             profile_dict = {
                 "current_country": country,
                 "current_province": (
-                    province if country and country.lower().startswith("canada") else None
+                    province
+                    if country and country.lower().startswith("canada")
+                    else None
                 ),
                 "has_canadian_education": has_can_edu,
                 "education_level": edu_level,
@@ -370,31 +395,31 @@ def create_gradio_app():
                 "occupation": occ.strip() or None,
             }
 
-            matched_programs, llm_response, session_id, api_err = call_search_api(profile_dict)
+            matched_programs, llm_response, session_id, api_err = call_search_api(
+                profile_dict
+            )
 
             if api_err:
                 return (
-                    gr.update(value=api_err, visible=True),    # error_md
-                    gr.update(value="", visible=False),        # loading_md
-                    [],                                        # chatbot
-                    gr.update(visible=True),                   # form_section
-                    gr.update(visible=False),                  # chat_section
+                    gr.update(value=api_err, visible=True),  # error_md
+                    gr.update(value="", visible=False),  # loading_md
+                    [],  # chatbot
+                    gr.update(visible=True),  # form_section
+                    gr.update(visible=False),  # chat_section
                     "",
                 )
 
             print(f"session_id {session_id} in on_find_programs_clicked()")
-            chat_history = [
-                {"role": "assistant", "content": llm_response}
-            ]
+            chat_history = [{"role": "assistant", "content": llm_response}]
 
             print(f"chat_history {chat_history} in on_find_programs_clicked()")
             return (
-                gr.update(value="", visible=False),            # error_md
-                gr.update(value="", visible=False),            # loading_md
-                chat_history,                                  # chatbot
-                gr.update(visible=False),                      # form_section
-                gr.update(visible=True),                       # chat_section
-                session_id,                                    # session_state
+                gr.update(value="", visible=False),  # error_md
+                gr.update(value="", visible=False),  # loading_md
+                chat_history,  # chatbot
+                gr.update(visible=False),  # form_section
+                gr.update(visible=True),  # chat_section
+                session_id,  # session_state
             )
 
         find_button.click(
@@ -462,11 +487,11 @@ def create_gradio_app():
 
         def go_back(chat_hist):
             return (
-                gr.update(visible=True),            # form_section
-                gr.update(visible=False),           # chat_section
-                [],                                 # chatbot
-                gr.update(value="", visible=False), # chat_error_md
-                "",                                 # session_state
+                gr.update(visible=True),  # form_section
+                gr.update(visible=False),  # chat_section
+                [],  # chatbot
+                gr.update(value="", visible=False),  # chat_error_md
+                "",  # session_state
             )
 
         back_button.click(

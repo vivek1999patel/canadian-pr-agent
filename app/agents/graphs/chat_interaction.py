@@ -5,15 +5,16 @@ from app.agents.tools.generate_llm_answer import generate_llm_answer
 
 logger = logging.getLogger(__name__)
 
+
 def build_user_profile(user_profile: Dict[str, Any]) -> str:
     """
     Render UserProfile dict → readable markdown summary.
-    
+
     Extracts key fields with defensive .get() → bullet list.
-    
+
     Args:
         user_profile: Raw profile dict
-        
+
     Returns:
         Markdown string: "- Location: Ontario, Canada\n- Education: Masters\n..."
     """
@@ -47,20 +48,21 @@ def build_user_profile(user_profile: Dict[str, Any]) -> str:
     logger.debug(f"Profile summary: {result[:100]}...")
     return result
 
+
 def format_conversation_history(conversation: List[ChatMessage]) -> str:
     """
     Render ChatMessage list → readable conversation transcript.
-    
+
     Args:
         conversation: List[ChatMessage] (recent turns)
-        
+
     Returns:
         "You: Hi\nAssistant: Hello...\nYou: More details?"
     """
     if not conversation:
         logger.debug("Empty conversation history")
         return "(no previous conversation)"
-    
+
     lines = []
     for msg in conversation:
         role = "You" if msg.role == "user" else "Assistant"
@@ -70,30 +72,31 @@ def format_conversation_history(conversation: List[ChatMessage]) -> str:
     logger.debug(f"History length: {len(conversation)} turns")
     return result
 
+
 def generate_chat_response(
-    user_profile_info: Dict[str, Any], 
+    user_profile_info: Dict[str, Any],
     matched_program: List[Dict[str, Any]],
     conversation: List[ChatMessage],
     user_message: str,
 ) -> str:
     """
     Chat orchestration layer → LLM answer generation.
-    
+
     Flow (preserved):
     1. Build profile summary
     2. Format conversation history
     3. Delegate to generate_llm_answer()
     4. Validate + return response
-    
+
     Args:
         user_profile_info: Profile dict
         matched_program: Weaviate search results
         conversation: ChatMessage history
         user_message: Latest user input
-        
+
     Returns:
         LLM response string
-        
+
     Raises:
         RuntimeError: LLM tool failure
     """
@@ -109,19 +112,17 @@ def generate_chat_response(
     try:
         logger.debug(f"Calling LLM tool (programs: {len(matched_program)})")
         llm_answer = generate_llm_answer(
-            user_profile, 
-            matched_program, 
-            formatted_conversation_history, user_message
+            user_profile, matched_program, formatted_conversation_history, user_message
         )
 
         # 4. Validation (original)
         if not llm_answer:
             logger.warning("LLM returned empty response")
             return ""
-        
+
         logger.info("✅ Chat response generated")
         return llm_answer
-    
+
     except Exception as e:
         logger.exception("Chat LLM generation failed")
         raise RuntimeError(f"Failed to generate chat response: {e}") from e

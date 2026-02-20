@@ -7,19 +7,20 @@ logger = logging.getLogger(__name__)
 
 load_dotenv()
 
+
 def get_model_prompt(user_profile, pr_programs):
     """
     Generate structured GPT prompt for PR program recommendations.
-    
+
     Renders fixed template with:
     - User profile JSON
-    - Candidate programs list  
+    - Candidate programs list
     - Strict ranking + explanation rules
-    
+
     Args:
         user_profile: Profile dict/string (JSON serialized in prompt)
         pr_programs: List[Dict] from Weaviate search
-        
+
     Returns:
         Complete GPT-4o-mini prompt (~2k-10k tokens)
     """
@@ -78,20 +79,21 @@ def get_model_prompt(user_profile, pr_programs):
     logger.debug(f"GPT prompt built ({len(prompt)} chars)")
     return prompt
 
+
 def generate_llm_response(user_profile, pr_programs):
     """
     Generate natural language response using GPT-4o-mini.
-    
+
     Flow (preserved):
     1. Init OpenAI client
     2. Build prompt from helpers
     3. Chat completion call
     4. Extract content → return
-    
+
     Args:
         user_profile: Profile/query text
         pr_programs: Candidate programs list
-        
+
     Returns:
         LLM response string
     """
@@ -102,10 +104,10 @@ def generate_llm_response(user_profile, pr_programs):
         logger.debug(f"Programs: {len(pr_programs)} candidates")
 
         # Initialize OpenAI Client (original)
-        api_key = os.getenv('OPENAI_API_KEY')
+        api_key = os.getenv("OPENAI_API_KEY")
         if not api_key:
             raise ValueError("OPENAI_API_KEY missing")
-        
+
         # Initialize OpenAI Client
         client = OpenAI(api_key=api_key)
 
@@ -113,23 +115,20 @@ def generate_llm_response(user_profile, pr_programs):
 
         # Original API call
         response = client.chat.completions.create(
-            model = 'gpt-4o-mini',
-            messages = [
+            model="gpt-4o-mini",
+            messages=[
                 {
-                    "role" : "system",
-                    "content" : "You're a Canada PR advisor responsible to assist user regarding PR related inquries/questions."
+                    "role": "system",
+                    "content": "You're a Canada PR advisor responsible to assist user regarding PR related inquries/questions.",
                 },
-                {
-                    "role" : "user",
-                    "content" : prompt
-                }
-            ]
+                {"role": "user", "content": prompt},
+            ],
         )
 
         llm_content = response.choices[0].message.content
         logger.info(f"✅ GPT response generated ({len(llm_content)} chars)")
         return llm_content
-    
+
     except Exception as e:
         logger.error(f"Failed to generate response from LLM {str(e)}")
         raise

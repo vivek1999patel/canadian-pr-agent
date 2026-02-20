@@ -59,13 +59,21 @@ class UserProfile(BaseModel):
 
     @field_validator("current_province")
     @classmethod
-    def validate_province_conditional(cls, v: Optional[str], info: ValidationInfo) -> Optional[str]:
+    def validate_province_conditional(
+        cls, v: Optional[str], info: ValidationInfo
+    ) -> Optional[str]:
         country = info.data.get("current_country")
-        if v is not None and not (isinstance(country, str) and country.lower().startswith("canada")):
-            raise ValueError("current_province should only be set if current_country is Canada")
+        if v is not None and not (
+            isinstance(country, str) and country.lower().startswith("canada")
+        ):
+            raise ValueError(
+                "current_province should only be set if current_country is Canada"
+            )
         return v
 
     @property
     def is_in_canada(self) -> bool:
         """Helper: True if user is currently in Canada"""
-        return isinstance(self.current_country, str) and self.current_country.lower().startswith("canada")
+        return isinstance(
+            self.current_country, str
+        ) and self.current_country.lower().startswith("canada")
