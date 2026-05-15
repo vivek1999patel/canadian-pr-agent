@@ -1,0 +1,94 @@
+{
+    "Federal Skilled Worker Program (FSW)": [
+        "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/who-can-apply/federal-skilled-workers.html",
+        "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents.html",
+        "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents/language-test.html",
+        "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents/education-assessment.html",
+        "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents/job-offer.html",
+        "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents/proof-funds.html",
+        "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents/police-certificates.html"
+    ],
+    "Federal Skilled Trades Program (FST)": [
+        "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/who-can-apply/federal-skilled-trades.html",
+        "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents.html",
+        "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents/language-test.html",
+        "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents/education-assessment.html",
+        "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents/job-offer.html",
+        "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents/proof-funds.html",
+        "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents/police-certificates.html"
+    ],
+    "Federal Canadian Experience Class (CEC)": [
+        "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/who-can-apply/canadian-experience-class.html",
+        "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents.html",
+        "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents/language-test.html",
+        "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents/education-assessment.html",
+        "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents/job-offer.html",
+        "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents/proof-funds.html",
+        "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents/police-certificates.html"
+    ],
+    "Federal Spouse, Common-law Partner, or Conjugal Partner Sponsorship": [
+        "https://www.canada.ca/en/immigration-refugees-citizenship/services/application/application-forms-guides/guide-5289-sponsor-your-spouse-common-law-partner-conjugal-partner-dependent-child-complete-guide.html"
+    ],
+    "OINP - Human Capital Priorities Stream": [
+        "https://www.ontario.ca/page/ontarios-express-entry-human-capital-priorities-stream",
+        "https://www.ontario.ca/document/oinp-document-checklists/ontarios-express-entry-human-capital-priorities-stream-applicant"
+    ],
+    "OINP - French-Speaking Skilled Worker Stream": [
+        "https://www.ontario.ca/page/ontarios-express-entry-french-speaking-skilled-worker-stream",
+        "https://www.ontario.ca/document/oinp-document-checklists/ontarios-express-entry-french-speaking-skilled-worker-stream"
+    ],
+    "OINP - Masters Graduate Stream": [
+        "https://www.ontario.ca/page/oinp-masters-graduate-stream",
+        "https://www.ontario.ca/document/oinp-document-checklists/masters-graduate-stream-applicant-checklist"
+    ],
+    "OINP - PhD Graduate Stream": [
+        "https://www.ontario.ca/page/oinp-phd-graduate-stream",
+        "https://www.ontario.ca/document/oinp-document-checklists/phd-graduate-stream-applicant-checklist"
+    ],
+    "OINP - Employer Job Offer: Foreign Worker Stream": [
+        "https://www.ontario.ca/page/oinp-employer-job-offer-foreign-worker-stream",
+        "https://www.ontario.ca/document/oinp-document-checklists/employer-job-offer-foreign-worker-stream-applicant-checklist"
+    ],
+    "OINP - Employer Job Offer: International Student Stream": [
+        "https://www.ontario.ca/page/oinp-employer-job-offer-international-student-stream",
+        "https://www.ontario.ca/document/oinp-document-checklists/employer-job-offer-international-student-stream-applicant"
+    ],
+    "OINP - Employer Job Offer: In-Demand Skills Stream": [
+        "https://www.ontario.ca/page/oinp-employer-job-offer-demand-skills-stream",
+        "https://www.ontario.ca/document/oinp-document-checklists/employer-job-offer-demand-skills-stream-applicant-checklist"
+    ],
+    "MPNP - Skilled Worker Stream - Inland": [
+        "https://immigratemanitoba.com/immigrate/skilled-worker/",
+        "https://immigratemanitoba.com/immigrate/skilled-worker/swm/eligibility/",
+        "https://immigratemanitoba.com/immigrate/apply/",
+        "https://immigratemanitoba.com/immigrate/apply/eoi/",
+        "https://immigratemanitoba.com/immigrate/apply/laa/",
+        "https://immigratemanitoba.com/immigrate/apply/documents/",
+        "https://immigratemanitoba.com/immigrate/policies/settlement-funds/"
+    ],
+    "MPNP - Skilled Worker Stream - Overseas": [
+        "https://immigratemanitoba.com/immigrate/skilled-worker/swo/",
+        "https://immigratemanitoba.com/immigrate/skilled-worker/swo/eligibility/",
+        "https://immigratemanitoba.com/immigrate/apply/",
+        "https://immigratemanitoba.com/immigrate/apply/eoi/",
+        "https://immigratemanitoba.com/immigrate/apply/laa/",
+        "https://immigratemanitoba.com/immigrate/apply/documents/",
+        "https://immigratemanitoba.com/immigrate/policies/settlement-funds/"
+    ],
+    "MPNP (IES) - Career Employment Pathway": [
+        "https://immigratemanitoba.com/immigrate/ies/cep/",
+        "https://immigratemanitoba.com/immigrate/ies/cep/eligibility/",
+        "https://immigratemanitoba.com/immigrate/apply/eoi/",
+        "https://immigratemanitoba.com/immigrate/apply/laa/",
+        "https://immigratemanitoba.com/immigrate/apply/documents/",
+        "https://immigratemanitoba.com/immigrate/policies/settlement-funds/"
+    ],
+    "MPNP (IES) - Graduate Internship Pathway": [
+        "https://immigratemanitoba.com/immigrate/ies/graduate-internship/",
+        "https://immigratemanitoba.com/immigrate/ies/graduate-internship/eligibility/",
+        "https://immigratemanitoba.com/immigrate/apply/eoi/",
+        "https://immigratemanitoba.com/immigrate/apply/laa/",
+        "https://immigratemanitoba.com/immigrate/apply/documents/",
+        "https://immigratemanitoba.com/immigrate/policies/settlement-funds/"
+    ]
+}
